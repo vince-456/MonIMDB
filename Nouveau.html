@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,41 +8,30 @@
     <link rel="stylesheet" href="style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
 </head>
+
 <body>
     <div id="navbar"></div>
     <script src="navbar.js"></script>
 
     <div class="container" style="padding: 50px; max-width: 700px; margin: auto;">
         <h1 style="color: #c6a75e; margin-bottom: 20px;">Nouveau Visuel</h1>
-        
+
         <div style="background: #1a1a1a; padding: 30px; border-radius: 15px; border: 1px solid #c6a75e;">
             <label>Nom de votre page :</label>
-            <input type="text" id="visualName" placeholder="Nom" class="filter-panel-input" style="width: 100%; margin: 10px 0 20px 0;" autocomplete="off">
+            <input type="text" id="visualName" placeholder="Nom" class="filter-panel-input"
+                style="width: 100%; margin: 10px 0 20px 0;" autocomplete="off">
 
             <label>Type d'affichage :</label>
             <div style="position:relative; margin: 10px 0 20px 0;">
-                <input type="text" id="displayType" placeholder="Choisir un type" class="filter-panel-input" style="width: 100%;" autocomplete="off" oninput="updateSuggestions('displayType', this.value)" onfocus="updateSuggestions('displayType', this.value)" onblur="hideSuggestions('displayType')">
+                <input type="text" id="displayType" placeholder="Choisir un type" class="filter-panel-input"
+                    style="width: 100%;" autocomplete="off" oninput="updateSuggestions('displayType', this.value)"
+                    onfocus="updateSuggestions('displayType', this.value)" onblur="hideSuggestions('displayType')">
                 <div id="suggestions_displayType" class="suggestions-list" style="display:none; width: 100%;"></div>
                 <input type="hidden" id="displayType_hidden">
             </div>
 
-            <div id="graphOptions" style="display:none;">
-                <label>Donnée pour l'axe X (Labels) :</label>
-                <div style="position:relative; margin: 10px 0 20px 0;">
-                    <input type="text" id="columnX" placeholder="Rechercher une colonne" class="filter-panel-input" style="width: 100%;" autocomplete="off" oninput="updateSuggestions('columnX', this.value)" onfocus="updateSuggestions('columnX', this.value)" onblur="hideSuggestions('columnX')">
-                    <div id="suggestions_columnX" class="suggestions-list" style="display:none; width: 100%;"></div>
-                    <input type="hidden" id="columnX_hidden">
-                </div>
-
-                <label>Donnée pour l'axe Y (Valeurs) :</label>
-                <div style="position:relative; margin: 10px 0 20px 0;">
-                    <input type="text" id="columnY" placeholder="Rechercher une colonne" class="filter-panel-input" style="width: 100%;" autocomplete="off" oninput="updateSuggestions('columnY', this.value)" onfocus="updateSuggestions('columnY', this.value)" onblur="hideSuggestions('columnY')">
-                    <div id="suggestions_columnY" class="suggestions-list" style="display:none; width: 100%;"></div>
-                    <input type="hidden" id="columnY_hidden">
-                </div>
-            </div>
-
-            <button id="saveBtn" style="width: 100%; padding: 15px; background: #1a1a1a; color: #c6a75e; border: 1px solid #c6a75e; font-weight: bold; cursor: pointer; border-radius: 5px; transition: 0.3s;">
+            <button id="saveBtn"
+                style="width: 100%; padding: 15px; background: #1a1a1a; color: #c6a75e; border: 1px solid #c6a75e; font-weight: bold; cursor: pointer; border-radius: 5px; transition: 0.3s;">
                 CRÉER LA PAGE
             </button>
         </div>
@@ -64,7 +54,7 @@
 
         Papa.parse("MonIMDB.csv", {
             download: true, header: true,
-            complete: function(results) {
+            complete: function (results) {
                 const headers = results.meta.fields;
                 headers.forEach(h => {
                     if (!excluded.includes(h.toLowerCase())) {
@@ -79,7 +69,7 @@
             const list = document.getElementById('suggestions_' + id);
             const norm = (str) => str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
             const normQuery = norm(query);
-            
+
             const source = (id === 'displayType') ? displayTypes : allHeaders;
             const matches = source.filter(item => norm(item.label).includes(normQuery));
 
@@ -94,10 +84,6 @@
                         document.getElementById(id).value = m.label;
                         document.getElementById(id + '_hidden').value = m.value;
                         list.style.display = 'none';
-                        
-                        if (id === 'displayType') {
-                            document.getElementById('graphOptions').style.display = m.value === 'table' ? 'none' : 'block';
-                        }
                     };
                     list.appendChild(div);
                 });
@@ -113,22 +99,27 @@
             }, 200);
         }
 
-        document.getElementById('saveBtn').onclick = function() {
+        document.getElementById('saveBtn').onclick = function () {
             const config = {
                 name: document.getElementById('visualName').value || "Nouveau Visuel",
-                type: document.getElementById('displayType_hidden').value,
-                x: document.getElementById('columnX_hidden').value,
-                y: document.getElementById('columnY_hidden').value
+                type: document.getElementById('displayType_hidden').value
             };
             if (config.type === 'table') {
                 Object.assign(config, JSON.parse(localStorage.getItem('myDefaultTableConfig') || '{}'));
+            } else if (config.type === 'bar') {
+                Object.assign(config, JSON.parse(localStorage.getItem('myDefaultGraphConfig') || '{}'));
             }
             const saved = JSON.parse(localStorage.getItem('myVisuals') || '[]');
             const newIndex = saved.length;
             saved.push(config);
             localStorage.setItem('myVisuals', JSON.stringify(saved));
-            window.location.href = `Visualisation.html?id=${newIndex}`;
+            if (config.type === 'bar') {
+                window.location.href = `graphique.html?id=${newIndex}`;
+            } else {
+                window.location.href = `Tableau.html?id=${newIndex}`;
+            }
         };
     </script>
 </body>
+
 </html>
