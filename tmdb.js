@@ -237,7 +237,7 @@ async function runAll(){
     errors++;
     const errorMeta=Object.assign({},existing,{tmdb:{status:'error',error:error.message,checkedAt:new Date().toISOString()}});
     await ImdbDatabase.saveMetadata(row.Const,errorMeta);
-    if([401,403,429].includes(error.status)){
+    if([401,403,429].includes(error.status)||error.status===undefined||error.status>=500){
      fatalError=error.message;
      completed=i+1;
      progress(completed,candidates.length);
