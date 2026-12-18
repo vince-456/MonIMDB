@@ -30,17 +30,12 @@
         return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
     }
 
+    const A = window.MonIMDBAnalytics;
     function typeOf(row) {
-        const value = String(row['Title Type'] || '').toLowerCase();
-        if (value.includes('episode')) return 'episode';
-        if (value.includes('movie') || value.includes('film')) return 'film';
-        if (value.includes('miniseries') || value.includes('mini-series')) return 'mini';
-        if (value.includes('series') || value.includes('serie')) return 'series';
-        return 'other';
+        return A.typeOf(row, metadataById.get(String(row && row.Const || '')));
     }
-
     function labelType(type) {
-        return ({ film: 'Film', episode: 'Épisode', series: 'Série', mini: 'Mini-série', other: 'Autre' })[type] || 'Autre';
+        return A.typeLabel(type);
     }
 
     function splitValues(value) {
@@ -96,7 +91,7 @@
 
     function applyFilters() {
         filteredRows = allRows.filter(row => {
-            if (typeFilter !== 'all' && typeOf(row) !== typeFilter) return false;
+            if (typeFilter !== 'all' && !A.matchesType(row, typeFilter, metadataById.get(String(row.Const || '')))) return false;
             if (genreFilter && !splitValues(row.Genres).includes(genreFilter)) return false;
             return true;
         });
@@ -106,7 +101,7 @@
     function renderStats() {
         const ratings = filteredRows.map(row => number(row['Your Rating'])).filter(Number.isFinite);
         const minutes = filteredRows.map(row => number(row['Runtime (mins)'] || row.Runtime)).filter(value => Number.isFinite(value) && value > 0);
-        const films = filteredRows.filter(row => typeOf(row) === 'film').length;
+        const films = filteredRows.filter(row => ['film', 'telefilm'].includes(typeOf(row))).length;
         const episodes = filteredRows.filter(row => typeOf(row) === 'episode').length;
         const runtime = minutes.reduce((sum, value) => sum + value, 0);
 
