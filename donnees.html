@@ -50,8 +50,17 @@
             <div class="data-import-heading">
                 <div>
                     <h2>Importer un fichier CSV</h2>
-                    <p>Tu peux importer un nouvel export à tout moment. Il remplacera le précédent après confirmation.</p>
+                    <p>Tu peux remplacer ta bibliothèque ou fusionner un nouvel export avec l’existant grâce à l’identifiant IMDb unique.</p>
                 </div>
+            </div>
+
+            <div class="app-field" style="max-width:480px;margin:0 0 16px;">
+                <label for="importMode">Mode d'importation</label>
+                <select id="importMode" class="app-select">
+                    <option value="replace">Remplacer la bibliothèque actuelle</option>
+                    <option value="merge">Fusionner par identifiant IMDb (Const)</option>
+                </select>
+                <small class="app-muted">La fusion ajoute les nouvelles entrées et met à jour les champs non vides. Les titres absents du nouvel export sont conservés.</small>
             </div>
 
             <div id="csvDropZone" class="csv-drop-zone">
@@ -139,7 +148,7 @@
         </footer>
     </main>
 
-    <script src="import.js?v=4"></script>
+    <script src="import.js?v=5"></script>
     <script src="tmdb.js?v=1"></script>
 </body>
 
