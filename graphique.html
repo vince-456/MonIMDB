@@ -8,17 +8,63 @@
     <link rel="stylesheet" href="style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .chart-page-container { width: min(1500px, calc(100% - 40px)); margin: 0 auto; padding: 22px 0 42px; }
+        .chart-builder { padding: 22px; margin: 0 0 18px; background: linear-gradient(145deg, #1b1b1b, #111); border: 1px solid rgba(198,167,94,.72); border-radius: 15px; box-shadow: 0 10px 28px rgba(0,0,0,.24); }
+        .chart-builder-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 20px; }
+        .chart-eyebrow { color: #c6a75e; font-size: .72rem; font-weight: 800; letter-spacing: 1.5px; margin-bottom: 7px; }
+        .chart-builder-heading h2 { color: #f0dfb8; font-size: 1.35rem; margin: 0 0 6px; }
+        .chart-builder-heading p { color: #999; font-size: .9rem; line-height: 1.5; margin: 0; }
+        .chart-data-count { flex: none; padding: 8px 12px; color: #d7c18e; background: #101010; border: 1px solid #3c3424; border-radius: 20px; font-size: .78rem; font-weight: 700; }
+        .chart-builder-grid { display: grid; grid-template-columns: minmax(190px,.82fr) minmax(240px,1.12fr) minmax(240px,1.12fr); gap: 13px; }
+        .chart-setting-card { min-width: 0; padding: 17px; background: rgba(8,8,8,.52); border: 1px solid #343434; border-radius: 11px; transition: border-color .2s, transform .2s, background .2s; }
+        .chart-setting-card:focus-within { border-color: #9c8249; background: rgba(198,167,94,.045); }
+        .chart-setting-topline { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }
+        .chart-setting-number { display: inline-flex; width: 25px; height: 25px; align-items: center; justify-content: center; flex: none; border-radius: 7px; color: #111; background: #c6a75e; font-size: .75rem; font-weight: 900; }
+        .chart-setting-title { color: #d8c18d; font-size: .72rem; font-weight: 800; letter-spacing: 1px; }
+        .chart-field-label { display: block; margin: 0 0 7px; color: #eee0be; font-size: .83rem; font-weight: 700; }
+        .chart-select { display: block; width: 100%; min-height: 43px; padding: 10px 35px 10px 12px; color: #e6d3a6; background: #0c0c0c; border: 1px solid #45413a; border-radius: 7px; font: inherit; font-size: .9rem; outline: none; transition: border-color .2s, box-shadow .2s; }
+        .chart-select:hover { color: #f3e5c4; background: #171717; border-color: #8d7749; }
+        .chart-select:focus { border-color: #c6a75e; box-shadow: 0 0 0 3px rgba(198,167,94,.13); }
+        .chart-select option, .chart-select optgroup { color: #e6d3a6; background: #151515; }
+        .chart-field-help { min-height: 34px; margin: 9px 0 0; color: #858585; font-size: .78rem; line-height: 1.45; }
+        .chart-grouping { margin-top: 13px; }
+        .chart-options { display: grid; grid-template-columns: repeat(3, minmax(150px,1fr)); gap: 12px; margin-top: 14px; padding-top: 17px; border-top: 1px solid #333; }
+        .chart-option { min-width: 0; }
+        .chart-option label { display: block; margin: 0 0 7px; color: #a9a9a9; font-size: .76rem; font-weight: 700; }
+        .chart-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 17px; padding: 12px 14px; background: rgba(198,167,94,.07); border: 1px solid rgba(198,167,94,.2); border-radius: 8px; }
+        .chart-summary-label { color: #9a9a9a; font-size: .76rem; text-transform: uppercase; letter-spacing: .8px; font-weight: 800; }
+        .chart-summary strong { color: #e3c985; font-size: .88rem; font-weight: 700; }
+        .chart-summary-note { color: #8d8d8d; font-size: .78rem; }
+        .chart-preview { position: relative; width: 100%; height: min(66vh, 650px); min-height: 390px; padding: 20px; margin-top: 18px; background: #171717; border: 1px solid rgba(198,167,94,.72); border-radius: 15px; box-shadow: 0 10px 28px rgba(0,0,0,.22); }
+        .chart-preview canvas { width: 100% !important; height: 100% !important; }
+        @media (max-width: 1000px) {
+            .chart-builder-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+            .chart-setting-card:first-child { grid-column: 1 / -1; }
+        }
+        @media (max-width: 650px) {
+            .chart-page-container { width: calc(100% - 24px); padding-top: 14px; }
+            .chart-builder { padding: 15px; }
+            .chart-builder-heading { display: block; }
+            .chart-data-count { display: inline-block; margin-top: 12px; }
+            .chart-builder-grid, .chart-options { grid-template-columns: 1fr; }
+            .chart-setting-card:first-child { grid-column: auto; }
+            .chart-preview { height: 430px; min-height: 350px; padding: 10px; }
+        }
+    </style>
+
 </head>
 
 <body>
     <div id="navbar"></div>
     <script src="navbar.js"></script>
 
-    <div style="padding: 20px; max-width: 98vw; margin: auto;">
+
+    <div class="chart-page-container">
         <div id="configActions" class="config-actions" style="display:none;">
             <button id="saveConfigBtn" class="save-btn" onclick="saveConfig()">ENREGISTRER</button>
-            <button id="saveDefaultBtn" class="save-btn" onclick="saveDefaultTableConfig()">ENREGISTRER COMME
-                MODÈLE</button>
+            <button id="saveDefaultBtn" class="save-btn" onclick="saveDefaultGraphConfig()">ENREGISTRER COMME MODÈLE</button>
         </div>
 
         <div id="filtersPanel" class="filters-panel" style="display:none;">
@@ -35,78 +81,105 @@
             <div id="filtersInputs"></div>
         </div>
 
-        <div style="display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 20px;">
-            <h1 id="viewTitle" style="color: #c6a75e; margin: 0;"></h1>
-            <input type="text" id="editTitleInput" class="editable-title-input" style="display:none;"
-                autocomplete="off">
+        <div style="display:flex; justify-content:center; align-items:center; gap:15px; margin: 0 0 20px;">
+            <h1 id="viewTitle" style="color:#c6a75e; margin:0;"></h1>
+            <input type="text" id="editTitleInput" class="editable-title-input" style="display:none;" autocomplete="off">
             <button id="renameBtn" onclick="enableTitleEdit()" class="header-action-btn"
-                style="width: 34px; height: 34px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; padding: 0;"
+                style="width:34px; height:34px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; padding:0;"
                 title="Modifier le nom">✎</button>
         </div>
 
         <div id="statsContainer" class="stats-container"></div>
 
-        <div id="chartControls" style="display: flex; gap: 15px; margin-bottom: 20px; align-items: center; background: #1a1a1a; padding: 15px; border-radius: 10px; border: 1px solid #c6a75e; flex-wrap: wrap;">
-            <div>
-                <label style="color: #c6a75e; font-weight: bold; margin-right: 5px;">Type:</label>
-                <select id="chartType" class="filter-panel-input" onchange="renderChart()">
-                    <option value="bar">Barre</option>
-                    <option value="line">Ligne</option>
-                    <option value="pie">Camembert</option>
-                    <option value="doughnut">Donut</option>
-                    <option value="polarArea">Aire polaire</option>
-                    <option value="radar">Radar</option>
-                </select>
+        <section id="chartControls" class="chart-builder" aria-label="Configuration du graphique">
+            <div class="chart-builder-heading">
+                <div>
+                    <div class="chart-eyebrow">ÉDITEUR DE VISUALISATION</div>
+                    <h2>Construire votre graphique</h2>
+                    <p>Choisissez les données à comparer et la manière de les représenter.</p>
+                </div>
+                <span id="chartDataCount" class="chart-data-count">Chargement des données…</span>
             </div>
-            <div>
-                <label style="color: #c6a75e; font-weight: bold; margin-right: 5px;">Axe X:</label>
-                <select id="xAxis" class="filter-panel-input" onchange="renderChart()">
-                    <option value="Year">Année</option>
-                    <option value="Genres">Genres</option>
-                    <option value="Directors">Réalisateurs</option>
-                    <option value="Your Rating">Ma Note</option>
-                    <option value="IMDb Rating">Note IMDb</option>
-                    <option value="Title Type">Type</option>
-                    <option value="Runtime (mins)">Durée</option>
-                </select>
-            </div>
-            <div>
-                <label style="color: #c6a75e; font-weight: bold; margin-right: 5px;">Axe Y (Valeur):</label>
-                <select id="yAxis" class="filter-panel-input" onchange="renderChart()">
-                    <option value="count">Nombre d'éléments</option>
-                    <option value="avg_imdb">Moyenne Note IMDb</option>
-                    <option value="avg_yours">Moyenne Ma Note</option>
-                    <option value="avg_runtime">Moyenne Durée</option>
-                    <option value="sum_runtime">Somme Durée</option>
-                </select>
-            </div>
-            <div>
-                <label style="color: #c6a75e; font-weight: bold; margin-right: 5px;">Tri par:</label>
-                <select id="sortType" class="filter-panel-input" onchange="renderChart()">
-                    <option value="label">Étiquette (Axe X)</option>
-                    <option value="value">Valeur (Axe Y)</option>
-                </select>
-            </div>
-            <div>
-                <label style="color: #c6a75e; font-weight: bold; margin-right: 5px;">Ordre:</label>
-                <select id="sortOrder" class="filter-panel-input" onchange="renderChart()">
-                    <option value="asc">Croissant</option>
-                    <option value="desc">Décroissant</option>
-                </select>
-            </div>
-            <div id="durationFormatContainer" style="display: none; align-items: center;">
-                <label style="color: #c6a75e; font-weight: bold; margin-right: 5px;">Format Durée:</label>
-                <select id="durationFormat" class="filter-panel-input" onchange="renderChart()">
-                    <option value="min">Minutes</option>
-                    <option value="hr">Heures</option>
-                </select>
-            </div>
-        </div>
 
-        <div id="displayArea" style="background: #1a1a1a; padding: 20px; border-radius: 10px; border: 1px solid #c6a75e;">
-            <canvas id="myChart" style="max-height: 70vh;"></canvas>
+            <div class="chart-builder-grid">
+                <div class="chart-setting-card">
+                    <div class="chart-setting-topline">
+                        <span class="chart-setting-number">01</span>
+                        <span class="chart-setting-title">TYPE DE GRAPHIQUE</span>
+                    </div>
+                    <label class="chart-field-label" for="chartType">Visualisation</label>
+                    <select id="chartType" class="chart-select" onchange="renderChart()">
+                        <option value="bar">Barres</option>
+                        <option value="line">Courbe</option>
+                        <option value="pie">Camembert</option>
+                        <option value="doughnut">Anneau</option>
+                        <option value="polarArea">Aire polaire</option>
+                        <option value="radar">Radar</option>
+                    </select>
+                    <p class="chart-field-help">Le graphique se met à jour automatiquement à chaque modification.</p>
+                </div>
+
+                <div class="chart-setting-card">
+                    <div class="chart-setting-topline">
+                        <span class="chart-setting-number">02</span>
+                        <span class="chart-setting-title">AXE HORIZONTAL · X</span>
+                    </div>
+                    <label class="chart-field-label" for="xAxis">Dimension à afficher</label>
+                    <select id="xAxis" class="chart-select" onchange="updateChartAxisControls(true); renderChart()"></select>
+                    <p id="xAxisHelp" class="chart-field-help">Choisissez une colonne pour répartir les films en catégories.</p>
+                    <div id="xGroupingContainer" class="chart-grouping" style="display:none;">
+                        <label id="xGroupingLabel" class="chart-field-label" for="xGrouping">Regroupement</label>
+                        <select id="xGrouping" class="chart-select" onchange="renderChart()"></select>
+                    </div>
+                </div>
+
+                <div class="chart-setting-card">
+                    <div class="chart-setting-topline">
+                        <span class="chart-setting-number">03</span>
+                        <span class="chart-setting-title">AXE VERTICAL · Y</span>
+                    </div>
+                    <label class="chart-field-label" for="yAxis">Valeur à mesurer</label>
+                    <select id="yAxis" class="chart-select" onchange="updateChartAxisControls(false); renderChart()"></select>
+                    <p id="yAxisHelp" class="chart-field-help">Choisissez ce que le graphique doit mesurer pour chaque catégorie.</p>
+                </div>
+            </div>
+
+            <div class="chart-options">
+                <div class="chart-option">
+                    <label for="sortType">TRIER PAR</label>
+                    <select id="sortType" class="chart-select" onchange="renderChart()">
+                        <option value="label">Catégorie (axe X)</option>
+                        <option value="value">Valeur (axe Y)</option>
+                    </select>
+                </div>
+                <div class="chart-option">
+                    <label for="sortOrder">ORDRE</label>
+                    <select id="sortOrder" class="chart-select" onchange="renderChart()">
+                        <option value="asc">Croissant</option>
+                        <option value="desc">Décroissant</option>
+                    </select>
+                </div>
+                <div id="durationFormatContainer" class="chart-option" style="display:none;">
+                    <label for="durationFormat">FORMAT DES DURÉES</label>
+                    <select id="durationFormat" class="chart-select" onchange="renderChart()">
+                        <option value="min">Minutes</option>
+                        <option value="hr">Heures</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="chart-summary">
+                <span class="chart-summary-label">Votre graphique</span>
+                <strong id="chartSummary">Films par année · Nombre de films</strong>
+                <span id="chartSummaryNote" class="chart-summary-note">Les réglages sont appliqués en direct.</span>
+            </div>
+        </section>
+
+        <div id="displayArea" class="chart-preview">
+            <canvas id="myChart"></canvas>
         </div>
     </div>
+
 
     <script>
         const translationMap = {
@@ -416,7 +489,7 @@
                             }
                         }
                     });
-                    restoreChartConfig(); renderFilters();
+                    populateChartFields(); restoreChartConfig(); renderFilters();
                     applyFilters();
                     populateAddColumnDropdown();
                     document.getElementById('configActions').style.display = 'flex';
@@ -1711,153 +1784,371 @@
         }
 
         
+
         let chartInstance = null;
+
+        function getChartColumnKind(header) {
+            if (numericCols.includes(header)) return 'numeric';
+            if (dateCols.includes(header)) return 'date';
+            return 'category';
+        }
+
+        function addChartOptionGroup(select, label, headers) {
+            if (!headers.length) return;
+            const group = document.createElement('optgroup');
+            group.label = label;
+            headers.forEach(header => {
+                const option = document.createElement('option');
+                option.value = header;
+                option.textContent = getLabel(header);
+                group.appendChild(option);
+            });
+            select.appendChild(group);
+        }
+
+        function populateChartFields() {
+            const xSelect = document.getElementById('xAxis');
+            const ySelect = document.getElementById('yAxis');
+            if (!xSelect || !ySelect) return;
+
+            xSelect.innerHTML = '';
+            const usableHeaders = allPossibleHeaders.filter(h => h !== 'Const' && h !== 'URL');
+            addChartOptionGroup(xSelect, 'Catégories et texte', usableHeaders.filter(h => getChartColumnKind(h) === 'category'));
+            addChartOptionGroup(xSelect, 'Valeurs numériques', usableHeaders.filter(h => getChartColumnKind(h) === 'numeric'));
+            addChartOptionGroup(xSelect, 'Dates', usableHeaders.filter(h => getChartColumnKind(h) === 'date'));
+
+            if (![...xSelect.options].length) {
+                const fallback = document.createElement('option');
+                fallback.value = '';
+                fallback.textContent = 'Aucune colonne disponible';
+                xSelect.appendChild(fallback);
+            }
+            xSelect.value = usableHeaders.includes('Year') ? 'Year' : (usableHeaders[0] || '');
+
+            ySelect.innerHTML = '';
+            const countGroup = document.createElement('optgroup');
+            countGroup.label = 'Comptage';
+            const countOption = document.createElement('option');
+            countOption.value = 'count';
+            countOption.textContent = 'Nombre de films';
+            countGroup.appendChild(countOption);
+            ySelect.appendChild(countGroup);
+
+            const numericHeaders = usableHeaders.filter(h => numericCols.includes(h));
+            const metricGroups = [
+                { operation: 'avg', label: 'Moyenne' },
+                { operation: 'sum', label: 'Total / somme' },
+                { operation: 'min', label: 'Minimum' },
+                { operation: 'max', label: 'Maximum' }
+            ];
+            metricGroups.forEach(metric => {
+                if (!numericHeaders.length) return;
+                const group = document.createElement('optgroup');
+                group.label = metric.label;
+                numericHeaders.forEach(header => {
+                    const option = document.createElement('option');
+                    option.value = metric.operation + '|' + header;
+                    option.textContent = getLabel(header);
+                    group.appendChild(option);
+                });
+                ySelect.appendChild(group);
+            });
+
+            updateChartAxisControls(true);
+        }
+
+        function updateChartAxisControls(resetGrouping) {
+            const xAxis = document.getElementById('xAxis').value;
+            const yAxis = document.getElementById('yAxis').value;
+            const groupingContainer = document.getElementById('xGroupingContainer');
+            const groupingSelect = document.getElementById('xGrouping');
+            const groupingLabel = document.getElementById('xGroupingLabel');
+            const durationContainer = document.getElementById('durationFormatContainer');
+            const kind = getChartColumnKind(xAxis);
+
+            if (kind === 'numeric') {
+                groupingContainer.style.display = 'block';
+                groupingLabel.textContent = 'Granularité';
+                groupingSelect.innerHTML = '<option value="auto">Tranches automatiques</option><option value="exact">Valeurs exactes</option>';
+                const defaultGrouping = ['Year', 'IMDb Rating', 'Your Rating'].includes(xAxis) ? 'exact' : 'auto';
+                if (resetGrouping || !['auto', 'exact'].includes(groupingSelect.value)) groupingSelect.value = defaultGrouping;
+                document.getElementById('xAxisHelp').textContent =
+                    xAxis === 'Year' || xAxis === 'IMDb Rating' || xAxis === 'Your Rating'
+                        ? 'Les valeurs peuvent être affichées une par une ou regroupées automatiquement.'
+                        : 'Les valeurs sont regroupées en intervalles pour éviter un axe trop chargé.';
+            } else if (kind === 'date') {
+                groupingContainer.style.display = 'block';
+                groupingLabel.textContent = 'Période';
+                groupingSelect.innerHTML = '<option value="year">Année</option><option value="month">Mois</option><option value="day">Jour</option>';
+                if (resetGrouping || !['year', 'month', 'day'].includes(groupingSelect.value)) groupingSelect.value = 'year';
+                document.getElementById('xAxisHelp').textContent = 'Choisissez le niveau de détail souhaité pour vos dates.';
+            } else {
+                groupingContainer.style.display = 'none';
+                document.getElementById('xAxisHelp').textContent =
+                    (xAxis === 'Genres' || xAxis === 'Directors')
+                        ? 'Chaque genre ou réalisateur est réparti dans sa propre catégorie.'
+                        : 'Chaque valeur distincte de cette colonne devient une catégorie du graphique.';
+            }
+
+            const measure = parseChartMeasure(yAxis);
+            const isDuration = xAxis === 'Runtime (mins)' || measure.field === 'Runtime (mins)';
+            durationContainer.style.display = isDuration ? 'block' : 'none';
+            document.getElementById('yAxisHelp').textContent = measure.operation === 'count'
+                ? 'Compte les films présents dans chaque catégorie.'
+                : getMeasureDescription(measure);
+        }
+
+        function parseChartMeasure(value) {
+            const parts = String(value || 'count').split('|');
+            return { operation: parts[0], field: parts.slice(1).join('|') };
+        }
+
+        function getMeasureLabel(measure) {
+            if (measure.operation === 'count') return 'Nombre de films';
+            const names = { avg: 'Moyenne', sum: 'Total', min: 'Minimum', max: 'Maximum' };
+            let label = (names[measure.operation] || 'Valeur') + ' · ' + getLabel(measure.field);
+            if (measure.field === 'Runtime (mins)') label += document.getElementById('durationFormat').value === 'hr' ? ' (heures)' : ' (minutes)';
+            return label;
+        }
+
+        function getMeasureDescription(measure) {
+            const descriptions = {
+                avg: 'Calcule la moyenne de chaque catégorie.',
+                sum: 'Additionne les valeurs de chaque catégorie.',
+                min: 'Affiche la plus petite valeur de chaque catégorie.',
+                max: 'Affiche la plus grande valeur de chaque catégorie.'
+            };
+            return getMeasureLabel(measure) + ' — ' + (descriptions[measure.operation] || '');
+        }
+
+        function parseChartNumber(raw) {
+            if (raw === null || raw === undefined || String(raw).trim() === '') return NaN;
+            return parseFloat(String(raw).replace(/\s/g, '').replace(',', '.'));
+        }
+
+        function formatAxisNumber(value) {
+            return Number(value).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+        }
+
+        function formatDurationAxis(value, inHours) {
+            const minutes = Math.max(0, Math.round(inHours ? value * 60 : value));
+            const hours = Math.floor(minutes / 60);
+            const remainder = minutes % 60;
+            return hours > 0 ? hours + 'h' + (remainder ? ' ' + remainder + 'min' : '') : minutes + 'min';
+        }
+
+        function getNumericGroupingInfo(header) {
+            const factor = header === 'Runtime (mins)' && document.getElementById('durationFormat').value === 'hr' ? 1 / 60 : 1;
+            const values = filteredData.map(row => parseChartNumber(row[header]) * factor).filter(Number.isFinite);
+            if (!values.length) return null;
+            const min = Math.min(...values);
+            const max = Math.max(...values);
+            const uniqueCount = new Set(values).size;
+            const binCount = Math.min(12, Math.max(5, Math.round(Math.sqrt(uniqueCount))));
+            return { min: min, max: max, width: max === min ? 0 : (max - min) / binCount, count: binCount, factor: factor };
+        }
+
+        function createEmptyChartAggregate() {
+            return { count: 0, sums: Object.create(null), counts: Object.create(null), mins: Object.create(null), maxs: Object.create(null) };
+        }
+
+        function getChartXEntry(row, xAxis, grouping, bins) {
+            const rawValue = row[xAxis];
+            if (rawValue === null || rawValue === undefined || String(rawValue).trim() === '') return [];
+
+            if (numericCols.includes(xAxis)) {
+                let value = parseChartNumber(rawValue);
+                if (!Number.isFinite(value)) return [];
+                if (xAxis === 'Runtime (mins)' && document.getElementById('durationFormat').value === 'hr') value /= 60;
+
+                if (grouping === 'auto' && bins && bins.width > 0) {
+                    const index = Math.min(bins.count - 1, Math.max(0, Math.floor((value - bins.min) / bins.width)));
+                    const start = bins.min + index * bins.width;
+                    const end = index === bins.count - 1 ? bins.max : start + bins.width;
+                    const suffix = xAxis === 'Runtime (mins)' ? (document.getElementById('durationFormat').value === 'hr' ? ' h' : ' min') : '';
+                    return [{ label: formatAxisNumber(start) + ' – ' + formatAxisNumber(end) + suffix, sortValue: start }];
+                }
+
+                const label = xAxis === 'Runtime (mins)'
+                    ? formatDurationAxis(value, document.getElementById('durationFormat').value === 'hr')
+                    : formatAxisNumber(value);
+                return [{ label: label, sortValue: value }];
+            }
+
+            if (dateCols.includes(xAxis)) {
+                const iso = getISODate(rawValue);
+                if (!iso) return [];
+                const parts = iso.split('-');
+                const year = parts[0], month = parts[1] || '01', day = parts[2] || '01';
+                const date = new Date(iso + 'T12:00:00');
+                if (grouping === 'day') return [{ label: day + '/' + month + '/' + year, sortValue: iso }];
+                if (grouping === 'month') {
+                    return [{ label: date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), sortValue: year + '-' + month }];
+                }
+                return [{ label: year, sortValue: year }];
+            }
+
+            const text = String(rawValue).trim();
+            const values = (xAxis === 'Genres' || xAxis === 'Directors')
+                ? [...new Set(text.split(',').map(value => value.trim()).filter(Boolean))]
+                : [text];
+            return values.map(value => ({ label: value, sortValue: value.toLocaleLowerCase('fr-FR') }));
+        }
+
+        function getAggregateValue(aggregate, measure) {
+            if (measure.operation === 'count') return aggregate.count;
+            const count = aggregate.counts[measure.field] || 0;
+            const sum = aggregate.sums[measure.field] || 0;
+            let value = 0;
+            if (measure.operation === 'avg') value = count ? sum / count : null;
+            else if (measure.operation === 'sum') value = count ? sum : null;
+            else if (measure.operation === 'min') value = count ? aggregate.mins[measure.field] : null;
+            else if (measure.operation === 'max') value = count ? aggregate.maxs[measure.field] : null;
+            if (measure.field === 'Runtime (mins)' && value !== null && document.getElementById('durationFormat').value === 'hr') value /= 60;
+            return value;
+        }
 
         function renderChart() {
             const chartType = document.getElementById('chartType').value;
             const xAxis = document.getElementById('xAxis').value;
-            const yAxis = document.getElementById('yAxis').value;
+            const yAxis = document.getElementById('yAxis').value || 'count';
             const sortType = document.getElementById('sortType').value;
             const sortOrder = document.getElementById('sortOrder').value;
+            const grouping = document.getElementById('xGrouping').value || 'exact';
+            const measure = parseChartMeasure(yAxis);
             const durationFormat = document.getElementById('durationFormat').value;
-            
-            // Afficher ou masquer le format de durée
-            document.getElementById('durationFormatContainer').style.display = 
-                (xAxis === 'Runtime (mins)' || yAxis.includes('runtime')) ? 'flex' : 'none';
 
-            let dataMap = {};
-            let xLabels = [];
+            const numericBins = numericCols.includes(xAxis) && grouping === 'auto' ? getNumericGroupingInfo(xAxis) : null;
+            const dataMap = Object.create(null);
 
-            // 1. Agréger les données
             filteredData.forEach(row => {
-                let xValues = [];
-                let rawX = row[xAxis] || "";
-
-                // Si l'axe X est Genres ou Directors, on split
-                if (xAxis === "Genres" || xAxis === "Directors") {
-                    xValues = rawX.split(',').map(s => s.trim()).filter(s => s);
-                } else if (xAxis === 'Runtime (mins)') {
-                    let mins = parseFloat(rawX);
-                    if (isNaN(mins)) return;
-                    if (durationFormat === 'hr') {
-                        xValues = [Math.floor(mins / 60) + 'h'];
-                    } else {
-                        xValues = [mins];
-                    }
-                } else if (xAxis === 'Year' || xAxis === 'IMDb Rating' || xAxis === 'Your Rating') {
-                    let num = parseFloat(rawX);
-                    if (!isNaN(num)) xValues = [num];
-                } else {
-                    xValues = [rawX];
-                }
-
-                xValues.forEach(xVal => {
-                    if (!dataMap[xVal]) {
-                        dataMap[xVal] = { count: 0, sum_imdb: 0, count_imdb: 0, sum_yours: 0, count_yours: 0, sum_runtime: 0, count_runtime: 0 };
-                    }
-                    dataMap[xVal].count++;
-                    
-                    let imdb = parseFloat(row["IMDb Rating"]);
-                    if (!isNaN(imdb)) { dataMap[xVal].sum_imdb += imdb; dataMap[xVal].count_imdb++; }
-                    
-                    let yours = parseFloat(row["Your Rating"]);
-                    if (!isNaN(yours)) { dataMap[xVal].sum_yours += yours; dataMap[xVal].count_yours++; }
-                    
-                    let runtime = parseFloat(row["Runtime (mins)"]);
-                    if (!isNaN(runtime)) { dataMap[xVal].sum_runtime += runtime; dataMap[xVal].count_runtime++; }
+                const entries = getChartXEntry(row, xAxis, grouping, numericBins);
+                entries.forEach(entry => {
+                    const key = String(entry.label);
+                    if (!dataMap[key]) dataMap[key] = createEmptyChartAggregate();
+                    const aggregate = dataMap[key];
+                    aggregate.count++;
+                    numericCols.forEach(header => {
+                        const number = parseChartNumber(row[header]);
+                        if (!Number.isFinite(number)) return;
+                        aggregate.sums[header] = (aggregate.sums[header] || 0) + number;
+                        aggregate.counts[header] = (aggregate.counts[header] || 0) + 1;
+                        aggregate.mins[header] = aggregate.mins[header] === undefined ? number : Math.min(aggregate.mins[header], number);
+                        aggregate.maxs[header] = aggregate.maxs[header] === undefined ? number : Math.max(aggregate.maxs[header], number);
+                    });
                 });
             });
 
-            // 2. Axes Intelligents (Remplir les trous pour Années, Notes)
-            if (xAxis === 'Year' || xAxis === 'IMDb Rating' || xAxis === 'Your Rating') {
-                const keys = Object.keys(dataMap).map(Number).sort((a, b) => a - b);
-                if (keys.length > 0) {
-                    const min = keys[0];
-                    const max = keys[keys.length - 1];
+            if (numericCols.includes(xAxis) && grouping === 'exact' && ['Year', 'IMDb Rating', 'Your Rating'].includes(xAxis)) {
+                const existing = Object.keys(dataMap).map(parseChartNumber).filter(Number.isFinite);
+                if (existing.length) {
+                    const min = Math.min(...existing), max = Math.max(...existing);
                     const step = xAxis === 'IMDb Rating' ? 0.1 : 1;
-                    
-                    for (let i = min; i <= max; i += step) {
-                        let key = xAxis === 'IMDb Rating' ? Number(i.toFixed(1)) : i;
-                        if (!dataMap[key]) {
-                            dataMap[key] = { count: 0, sum_imdb: 0, count_imdb: 0, sum_yours: 0, count_yours: 0, sum_runtime: 0, count_runtime: 0 };
-                        }
+                    const limit = Math.min(500, Math.ceil((max - min) / step));
+                    for (let i = 0; i <= limit; i++) {
+                        const value = xAxis === 'IMDb Rating' ? Number((min + i * step).toFixed(1)) : min + i * step;
+                        const key = formatAxisNumber(value);
+                        if (!dataMap[key]) dataMap[key] = createEmptyChartAggregate();
                     }
                 }
             }
 
-            // 3. Préparer les étiquettes et valeurs
-            let finalData = [];
-            for (const [key, agg] of Object.entries(dataMap)) {
-                let yVal = 0;
-                if (yAxis === 'count') yVal = agg.count;
-                else if (yAxis === 'avg_imdb') yVal = agg.count_imdb ? agg.sum_imdb / agg.count_imdb : 0;
-                else if (yAxis === 'avg_yours') yVal = agg.count_yours ? agg.sum_yours / agg.count_yours : 0;
-                else if (yAxis === 'sum_runtime') {
-                    yVal = durationFormat === 'hr' ? agg.sum_runtime / 60 : agg.sum_runtime;
-                }
-                else if (yAxis === 'avg_runtime') {
-                    yVal = agg.count_runtime ? (agg.sum_runtime / agg.count_runtime) : 0;
-                    if (durationFormat === 'hr') yVal = yVal / 60;
-                }
-                
-                finalData.push({ label: key, value: yVal });
-            }
-
-            // 4. Tri
-            finalData.sort((a, b) => {
-                let valA, valB;
-                if (sortType === 'value') {
-                    valA = a.value; valB = b.value;
-                } else {
-                    valA = a.label; valB = b.label;
-                    if (!isNaN(parseFloat(valA)) && !isNaN(parseFloat(valB))) {
-                        valA = parseFloat(valA); valB = parseFloat(valB);
-                    } else {
-                        valA = String(valA).toLowerCase(); valB = String(valB).toLowerCase();
-                    }
-                }
-                return valA < valB ? (sortOrder === 'asc' ? -1 : 1) : (valA > valB ? (sortOrder === 'asc' ? 1 : -1) : 0);
+            let finalData = Object.keys(dataMap).map(label => {
+                const aggregate = dataMap[label];
+                const value = getAggregateValue(aggregate, measure);
+                let sortValue = label;
+                if (numericCols.includes(xAxis) && grouping === 'exact') sortValue = parseChartNumber(label);
+                else if (dateCols.includes(xAxis)) sortValue = label;
+                else if (numericBins) sortValue = parseChartNumber(label.split(' – ')[0]);
+                else sortValue = label.toLocaleLowerCase('fr-FR');
+                return { label: label, value: value, sortValue: sortValue };
             });
 
-            const labels = finalData.map(d => d.label);
-            const dataValues = finalData.map(d => d.value);
+            finalData.sort((a, b) => {
+                let left = sortType === 'value' ? a.value : a.sortValue;
+                let right = sortType === 'value' ? b.value : b.sortValue;
+                if (left === null || left === undefined) left = sortOrder === 'asc' ? Infinity : -Infinity;
+                if (right === null || right === undefined) right = sortOrder === 'asc' ? Infinity : -Infinity;
+                const result = left < right ? -1 : (left > right ? 1 : 0);
+                return sortOrder === 'asc' ? result : -result;
+            });
 
-            // 5. Générer le graphique
+            const labels = finalData.map(item => item.label);
+            const dataValues = finalData.map(item => item.value);
             const ctx = document.getElementById('myChart').getContext('2d');
             if (chartInstance) chartInstance.destroy();
 
-            // Générer des couleurs
-            const bgColors = labels.map((_, i) => `hsl(${(i * 360) / labels.length}, 70%, 50%)`);
+            const palette = ['#c6a75e', '#e1c783', '#8e7441', '#d2bd8c', '#6f5c36', '#b99a59', '#a8a08d', '#745f3a'];
+            const colors = labels.map((_, index) => palette[index % palette.length]);
+            const isCircular = ['pie', 'doughnut', 'polarArea'].includes(chartType);
+            const isRadar = chartType === 'radar';
+            const isLine = chartType === 'line';
+            const isDurationMeasure = measure.field === 'Runtime (mins)';
+            const metricLabel = getMeasureLabel(measure);
+
+            document.getElementById('chartDataCount').textContent =
+                filteredData.length.toLocaleString('fr-FR') + ' film' + (filteredData.length > 1 ? 's' : '') + ' dans la sélection';
+            document.getElementById('chartSummary').textContent = 'Films par ' + getLabel(xAxis) + ' · ' + metricLabel;
+            document.getElementById('chartSummaryNote').textContent =
+                labels.length.toLocaleString('fr-FR') + ' catégorie' + (labels.length > 1 ? 's' : '') + ' affichée' + (labels.length > 1 ? 's' : '');
 
             chartInstance = new Chart(ctx, {
                 type: chartType,
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: getLabel(yAxis),
+                        label: metricLabel,
                         data: dataValues,
-                        backgroundColor: chartType === 'line' ? 'rgba(198, 167, 94, 0.2)' : bgColors,
-                        borderColor: chartType === 'line' ? '#c6a75e' : bgColors,
-                        borderWidth: 1,
-                        fill: chartType === 'line'
+                        backgroundColor: isLine ? 'rgba(198,167,94,.16)' : (isRadar ? 'rgba(198,167,94,.18)' : colors),
+                        borderColor: isLine || isRadar ? '#c6a75e' : colors,
+                        borderWidth: isLine || isRadar ? 2 : 1,
+                        pointBackgroundColor: '#c6a75e',
+                        pointBorderColor: '#171717',
+                        pointRadius: isLine ? 3 : 2,
+                        fill: isLine || isRadar,
+                        tension: .28
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: { intersect: false, mode: 'index' },
                     plugins: {
                         legend: {
-                            display: chartType === 'pie' || chartType === 'doughnut' || chartType === 'polarArea',
-                            labels: { color: '#fff' }
+                            display: isCircular || isRadar,
+                            position: 'bottom',
+                            labels: { color: '#e5d6b3', padding: 18, usePointStyle: true, pointStyle: 'circle' }
+                        },
+                        tooltip: {
+                            backgroundColor: '#101010',
+                            titleColor: '#e3c985',
+                            bodyColor: '#eee',
+                            borderColor: '#77633c',
+                            borderWidth: 1,
+                            padding: 11
                         }
                     },
-                    scales: (chartType === 'pie' || chartType === 'doughnut' || chartType === 'polarArea' || chartType === 'radar') ? {} : {
-                        x: { ticks: { color: '#ccc' }, grid: { color: '#333' } },
-                        y: { ticks: { color: '#ccc' }, grid: { color: '#333' }, beginAtZero: true }
+                    scales: isCircular ? {} : {
+                        x: {
+                            ticks: { color: '#d0c4a8', maxRotation: 45, minRotation: 0, autoSkip: true },
+                            grid: { color: 'rgba(255,255,255,.055)' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#d0c4a8',
+                                callback: function(value) {
+                                    if (isDurationMeasure) return value + (durationFormat === 'hr' ? ' h' : ' min');
+                                    return Number(value).toLocaleString('fr-FR');
+                                }
+                            },
+                            grid: { color: 'rgba(255,255,255,.09)' }
+                        }
                     }
                 }
             });
         }
+
 
         function saveConfig() {
             const index = Number(id);
@@ -1868,6 +2159,7 @@
                 visuals[index].chartType = document.getElementById('chartType').value;
                 visuals[index].xAxis = document.getElementById('xAxis').value;
                 visuals[index].yAxis = document.getElementById('yAxis').value;
+                visuals[index].xGrouping = document.getElementById('xGrouping').value;
                 visuals[index].sortType = document.getElementById('sortType').value;
                 visuals[index].sortOrder = document.getElementById('sortOrder').value;
                 visuals[index].durationFormat = document.getElementById('durationFormat').value;
@@ -1887,6 +2179,7 @@
                 chartType: document.getElementById('chartType').value,
                 xAxis: document.getElementById('xAxis').value,
                 yAxis: document.getElementById('yAxis').value,
+                xGrouping: document.getElementById('xGrouping').value,
                 sortType: document.getElementById('sortType').value,
                 sortOrder: document.getElementById('sortOrder').value,
                 durationFormat: document.getElementById('durationFormat').value
@@ -1896,16 +2189,37 @@
         }
 
         function restoreChartConfig() {
-            if (config) {
-                if (config.chartType) document.getElementById('chartType').value = config.chartType;
-                if (config.xAxis) document.getElementById('xAxis').value = config.xAxis;
-                if (config.yAxis) document.getElementById('yAxis').value = config.yAxis;
-                if (config.sortType) document.getElementById('sortType').value = config.sortType;
-                if (config.sortOrder) document.getElementById('sortOrder').value = config.sortOrder;
-                if (config.durationFormat) document.getElementById('durationFormat').value = config.durationFormat;
+            if (!config) {
+                updateChartAxisControls(false);
+                return;
+            }
+
+            if (config.chartType) document.getElementById('chartType').value = config.chartType;
+            if (config.xAxis && [...document.getElementById('xAxis').options].some(option => option.value === config.xAxis)) {
+                document.getElementById('xAxis').value = config.xAxis;
+            }
+
+            const legacyMeasures = {
+                avg_imdb: 'avg|IMDb Rating',
+                avg_yours: 'avg|Your Rating',
+                avg_runtime: 'avg|Runtime (mins)',
+                sum_runtime: 'sum|Runtime (mins)'
+            };
+            const savedMeasure = legacyMeasures[config.yAxis] || config.yAxis;
+            if (savedMeasure && [...document.getElementById('yAxis').options].some(option => option.value === savedMeasure)) {
+                document.getElementById('yAxis').value = savedMeasure;
+            }
+
+            if (config.sortType) document.getElementById('sortType').value = config.sortType;
+            if (config.sortOrder) document.getElementById('sortOrder').value = config.sortOrder;
+            if (config.durationFormat) document.getElementById('durationFormat').value = config.durationFormat;
+
+            updateChartAxisControls(true);
+            if (config.xGrouping && [...document.getElementById('xGrouping').options].some(option => option.value === config.xGrouping)) {
+                document.getElementById('xGrouping').value = config.xGrouping;
             }
         }
-        
+
 function enableTitleEdit() {
             const titleH1 = document.getElementById('viewTitle');
             const input = document.getElementById('editTitleInput');
