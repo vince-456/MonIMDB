@@ -38,7 +38,8 @@
         .chart-summary strong { color: #e3c985; font-size: .88rem; font-weight: 700; }
         .chart-summary-note { color: #8d8d8d; font-size: .78rem; }
         .chart-preview { position: relative; width: 100%; height: min(66vh, 650px); min-height: 390px; padding: 20px; margin-top: 18px; background: #171717; border: 1px solid rgba(198,167,94,.72); border-radius: 15px; box-shadow: 0 10px 28px rgba(0,0,0,.22); }
-        .chart-preview canvas { width: 100% !important; height: 100% !important; }
+        #displayArea.chart-preview { margin: 18px 0 0; padding: 20px; background: #171717; border: 1px solid rgba(198,167,94,.72); }
+        #displayArea.chart-preview canvas { width: 100% !important; height: 100% !important; }
         @media (max-width: 1000px) {
             .chart-builder-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
             .chart-setting-card:first-child { grid-column: 1 / -1; }
@@ -2025,7 +2026,10 @@
                 const entries = getChartXEntry(row, xAxis, grouping, numericBins);
                 entries.forEach(entry => {
                     const key = String(entry.label);
-                    if (!dataMap[key]) dataMap[key] = createEmptyChartAggregate();
+                    if (!dataMap[key]) {
+                        dataMap[key] = createEmptyChartAggregate();
+                        dataMap[key].sortValue = entry.sortValue;
+                    }
                     const aggregate = dataMap[key];
                     aggregate.count++;
                     numericCols.forEach(header => {
@@ -2056,11 +2060,12 @@
             let finalData = Object.keys(dataMap).map(label => {
                 const aggregate = dataMap[label];
                 const value = getAggregateValue(aggregate, measure);
-                let sortValue = label;
-                if (numericCols.includes(xAxis) && grouping === 'exact') sortValue = parseChartNumber(label);
-                else if (dateCols.includes(xAxis)) sortValue = label;
-                else if (numericBins) sortValue = parseChartNumber(label.split(' – ')[0]);
-                else sortValue = label.toLocaleLowerCase('fr-FR');
+                let sortValue = aggregate.sortValue;
+                if (sortValue === undefined) {
+                    if (numericCols.includes(xAxis) && grouping === 'exact') sortValue = parseChartNumber(label);
+                    else if (numericBins) sortValue = parseChartNumber(label.split(' – ')[0]);
+                    else sortValue = label.toLocaleLowerCase('fr-FR');
+                }
                 return { label: label, value: value, sortValue: sortValue };
             });
 
