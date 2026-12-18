@@ -34,14 +34,14 @@
         const value = normalizeType(raw);
 
         // Recognize IMDb codes as well as readable labels and values with suffixes.
-        if (value.includes('tvepisode') || value === 'episode') return 'episode';
-        if (value.includes('tvminiseries') || value.includes('miniseries') || value === 'miniserie') return 'mini';
+        if (value.includes('tvepisode') || value.includes('episode')) return 'episode';
+        if (value.includes('tvminiseries') || value.includes('miniseries') || value.includes('miniserie')) return 'mini';
         if (value.includes('tvmovie') || value.includes('telefilm') || value.includes('televisionmovie') || value.includes('tvfilm')) return 'telefilm';
         if (value === 'movie' || value === 'film' || value.includes('featurefilm') || value.includes('theatricalmovie')) return 'film';
-        if (value.includes('tvseries') || value === 'series' || value.includes('webseries')) return 'series';
+        if (value.includes('tvseries') || value === 'series' || value.includes('webseries') || value.startsWith('serie')) return 'series';
         if (value === 'short' || value.includes('shortfilm') || value === 'tvshort') return 'short';
         if (value.includes('tvspecial') || value === 'special' || value.includes('tvpilot') || value === 'pilot') return 'special';
-        if (value.includes('videogame') || value === 'game') return 'game';
+        if (value.includes('videogame') || value.includes('jeuvideo') || value === 'game') return 'game';
         if (value === 'video' || value.startsWith('video')) return 'video';
 
         // Use enriched TMDB metadata when the source type is missing or unknown.
