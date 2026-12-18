@@ -2,12 +2,28 @@
 'use strict';
 const A=window.MonIMDBAnalytics,$=id=>document.getElementById(id);
 let episodes=[],metadata=[],chart=null,groups=new Map();
+function getEpisodeMeta(row){
+ return metadata.find(item=>String(item.id)===String(row.Const))||{};
+}
+function seasonNumber(row){
+ const meta=getEpisodeMeta(row);
+ const value=meta.seasonNumber!=null?meta.seasonNumber:(meta.tmdb&&meta.tmdb.seasonNumber);
+ return value==null||value===''?null:Number(value);
+}
+function episodeNumber(row){
+ const meta=getEpisodeMeta(row);
+ const value=meta.episodeNumber!=null?meta.episodeNumber:(meta.tmdb&&meta.tmdb.episodeNumber);
+ return value==null||value===''?null:Number(value);
+}
 function makeEpisodeRow(row,index){
  const el=document.createElement('div');el.className='app-list-row';
  const rank=document.createElement('span');rank.className='app-list-rank';rank.textContent=String(index+1).padStart(2,'0');
  const main=document.createElement('div');main.className='app-list-main';
  const link=document.createElement('a');link.className='app-list-title';link.href='fiche.html?const='+encodeURIComponent(row.Const);link.textContent=row.Title;
- const sub=document.createElement('span');sub.className='app-list-sub';sub.textContent=[row.Year,row['Date Rated']].filter(Boolean).join(' · ');
+ const sub=document.createElement('span');sub.className='app-list-sub';
+ const season=seasonNumber(row),episode=episodeNumber(row),seriesName=getEpisodeMeta(row).seriesTitle;
+ const position=season!=null?'S'+String(season).padStart(2,'0')+(episode!=null?' · E'+String(episode).padStart(2,'0'):''):'';
+ sub.textContent=[seriesName,position,row.Year,row['Date Rated']].filter(Boolean).join(' · ');
  main.append(link,sub);const score=document.createElement('span');score.className='app-rating';score.textContent=A.format(A.number(row['Your Rating']),1);el.append(rank,main,score);return el;
 }
 function buildGroups(){
@@ -53,11 +69,43 @@ function render(){
  seriesStats.forEach(item=>{
   const best=item.items.map(row=>({row,rating:A.number(row['Your Rating'])})).filter(x=>Number.isFinite(x.rating)).sort((a,b)=>b.rating-a.rating)[0];
   const tr=document.createElement('tr');
+  tr.style.cursor='pointer';
+  tr.title='Afficher cette série';
   [item.name,A.format(item.count),A.format(item.average,2),A.format(item.median,1),best?best.row.Title+' ('+A.format(best.rating,1)+')':'—'].forEach((value,i)=>{const td=document.createElement('td');td.textContent=value;if(i>0&&i<4)td.className='numeric';tr.appendChild(td);});
+  tr.addEventListener('click',()=>{$('seriesFilter').value=item.name;render();});
   body.appendChild(tr);
  });
  if(!seriesStats.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='Aucune série ne possède encore au moins deux épisodes associés avec une note valide.';tr.appendChild(td);body.appendChild(tr);}
  t.appendChild(body);table.appendChild(t);
+
+ const seasonGroups=new Map();
+ target.forEach(row=>{
+  const meta=getEpisodeMeta(row);
+  const name=String(meta.seriesTitle||'').trim();
+  const season=seasonNumber(row);
+  if(!name||season==null||!Number.isFinite(season))return;
+  const key=name+'|'+season;
+  if(!seasonGroups.has(key))seasonGroups.set(key,{name,season,items:[]});
+  seasonGroups.get(key).items.push(row);
+ });
+ const seasonRows=Array.from(seasonGroups.values()).map(item=>{
+  const scores=item.items.map(row=>A.number(row['Your Rating'])).filter(Number.isFinite);
+  const best=item.items.map(row=>({row,rating:A.number(row['Your Rating'])})).filter(x=>Number.isFinite(x.rating)).sort((a,b)=>b.rating-a.rating)[0];
+  return {name:item.name,season:item.season,count:scores.length,average:A.average(scores),median:A.median(scores),best};
+ }).sort((a,b)=>a.name.localeCompare(b.name,'fr')||a.season-b.season);
+ const seasonHost=$('seasonTable');seasonHost.replaceChildren();
+ const seasonTable=document.createElement('table');seasonTable.className='app-table';
+ seasonTable.innerHTML='<thead><tr><th>Série</th><th>Saison</th><th>Épisodes notés</th><th>Moyenne</th><th>Médiane</th><th>Meilleur épisode</th></tr></thead>';
+ const seasonBody=document.createElement('tbody');
+ seasonRows.forEach(item=>{
+  const tr=document.createElement('tr');tr.style.cursor='pointer';tr.title='Filtrer sur cette série';
+  [item.name,String(item.season),A.format(item.count),A.format(item.average,2),A.format(item.median,1),item.best?item.best.row.Title+' ('+A.format(item.best.rating,1)+')':'—'].forEach((value,i)=>{const td=document.createElement('td');td.textContent=value;if(i>1&&i<5)td.className='numeric';tr.appendChild(td);});
+  tr.addEventListener('click',()=>{$('seriesFilter').value=item.name;render();});
+  seasonBody.appendChild(tr);
+ });
+ if(!seasonRows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='Aucune saison identifiée pour cette sélection. Les numéros de saison peuvent être ajoutés dans la fiche de chaque épisode ou récupérés via TMDB.';tr.appendChild(td);seasonBody.appendChild(tr);}
+ seasonTable.appendChild(seasonBody);seasonHost.appendChild(seasonTable);
+
  const best=$('seriesBest');best.replaceChildren();
  target.map(row=>({row,rating:A.number(row['Your Rating'])})).filter(x=>Number.isFinite(x.rating)).sort((a,b)=>b.rating-a.rating).slice(0,8).forEach((x,i)=>best.appendChild(makeEpisodeRow(x.row,i)));
  const unlinked=$('unlinkedEpisodes');unlinked.replaceChildren();
