@@ -2,9 +2,10 @@
     'use strict';
 
     const DATABASE_NAME = 'monimdb-local-data';
-    const DATABASE_VERSION = 2;
+    const DATABASE_VERSION = 3;
     const STORE_NAME = 'datasets';
     const METADATA_STORE = 'metadata';
+    const SETTINGS_STORE = 'settings';
     let databasePromise = null;
 
     function openDatabase() {
@@ -25,6 +26,9 @@
                 }
                 if (!database.objectStoreNames.contains(METADATA_STORE)) {
                     database.createObjectStore(METADATA_STORE, { keyPath: 'id' });
+                }
+                if (!database.objectStoreNames.contains(SETTINGS_STORE)) {
+                    database.createObjectStore(SETTINGS_STORE, { keyPath: 'id' });
                 }
             };
 
@@ -269,6 +273,46 @@
     }
 
 
+
+
+    function getSetting(id) {
+        return openDatabase().then(function (database) {
+            return new Promise(function (resolve, reject) {
+                const transaction = database.transaction(SETTINGS_STORE, 'readonly');
+                const request = transaction.objectStore(SETTINGS_STORE).get(String(id));
+                request.onsuccess = function () { resolve(request.result ? request.result.value : null); };
+                request.onerror = function () { reject(request.error || new Error("Impossible de lire ce paramètre local.")); };
+                transaction.onabort = function () { reject(transaction.error || new Error("Lecture du paramètre interrompue.")); };
+            });
+        });
+    }
+
+    function saveSetting(id, value) {
+        if (!id) return Promise.reject(new Error("Le nom du paramètre est manquant."));
+        return openDatabase().then(function (database) {
+            return new Promise(function (resolve, reject) {
+                const transaction = database.transaction(SETTINGS_STORE, 'readwrite');
+                transaction.objectStore(SETTINGS_STORE).put({ id: String(id), value: value, updatedAt: new Date().toISOString() });
+                transaction.oncomplete = function () { resolve(true); };
+                transaction.onerror = function () { reject(transaction.error || new Error("Impossible d'enregistrer ce paramètre.")); };
+                transaction.onabort = function () { reject(transaction.error || new Error("Enregistrement du paramètre annulé.")); };
+            });
+        });
+    }
+
+    function deleteSetting(id) {
+        return openDatabase().then(function (database) {
+            return new Promise(function (resolve, reject) {
+                const transaction = database.transaction(SETTINGS_STORE, 'readwrite');
+                transaction.objectStore(SETTINGS_STORE).delete(String(id));
+                transaction.oncomplete = function () { resolve(true); };
+                transaction.onerror = function () { reject(transaction.error || new Error("Impossible d'effacer ce paramètre.")); };
+                transaction.onabort = function () { reject(transaction.error || new Error("Suppression du paramètre annulée.")); };
+            });
+        });
+    }
+
+
     global.ImdbDatabase = Object.freeze({
         getDataset: getDataset,
         getBackup: getBackup,
@@ -277,6 +321,9 @@
         getAllMetadata: getAllMetadata,
         getMetadata: getMetadata,
         saveMetadata: saveMetadata,
-        deleteMetadata: deleteMetadata
+        deleteMetadata: deleteMetadata,
+        getSetting: getSetting,
+        saveSetting: saveSetting,
+        deleteSetting: deleteSetting
     });
 })(window);
