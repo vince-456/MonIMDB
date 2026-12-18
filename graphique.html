@@ -1884,9 +1884,9 @@
             if (!summary) return;
             const selectedCount = selectedChartTypes.length;
             const total = availableChartTypes.length;
-            const matchingMovies = rawData.filter(row => selectedChartTypes.includes(String(row["Title Type"] || "").trim())).length;
+            const matchingItems = rawData.filter(row => selectedChartTypes.includes(String(row["Title Type"] || "").trim())).length;
             summary.innerHTML = '<strong>' + selectedCount + ' / ' + total + '</strong> types sélectionnés · <strong>' +
-                matchingMovies.toLocaleString('fr-FR') + '</strong> éléments correspondants';
+                matchingItems.toLocaleString('fr-FR') + '</strong> éléments dans le CSV';
         }
 
         function setAllChartTypes(shouldSelect) {
