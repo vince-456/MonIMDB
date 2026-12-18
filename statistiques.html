@@ -31,6 +31,10 @@
             <section class="app-card app-chart-card"><div class="app-card-heading"><div><h2>Activité de notation</h2><p>Nombre d'entrées par date de notation.</p></div></div><div class="app-chart-wrap"><canvas id="statsActivityChart"></canvas></div></section>
         </div>
         <section class="app-card app-chart-card" style="margin-top:16px;">
+            <div class="app-card-heading"><div><h2>Évolution de ta moyenne de notation</h2><p>Moyenne de tes notes par année de notation. Les années avec moins de dix notes sont écartées.</p></div></div>
+            <div class="app-chart-wrap"><canvas id="statsRatingTrendChart"></canvas></div>
+        </section>
+        <section class="app-card app-chart-card" style="margin-top:16px;">
             <div class="app-card-heading"><div><h2>Dates réelles de visionnage</h2><p>Nombre d'œuvres pour lesquelles tu as renseigné une date de visionnage personnelle. Cette courbe est distincte de Date Rated.</p></div></div>
             <div class="app-chart-wrap"><canvas id="statsWatchedChart"></canvas></div>
         </section>
@@ -45,5 +49,5 @@
         <section class="app-card app-card-pad" style="margin-top:16px;"><div class="app-card-heading"><div><h2>Bilan par décennie</h2><p>Les groupes contenant moins de trois notes ne sont pas classés.</p></div></div><div id="decadeTable" class="app-table-wrap"></div></section>
     </main>
     <footer class="app-footer">MonIMDB · Les statistiques temporelles utilisent Date Rated pour l'activité et Year pour l'année de sortie.</footer>
-    <script src="statistiques.js?v=2"></script>
+    <script src="statistiques.js?v=3"></script>
 </body></html>
