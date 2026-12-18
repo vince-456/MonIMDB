@@ -253,9 +253,7 @@
                     fileName: backup.dataset.fileName || 'Sauvegarde MonIMDB'
                 });
                 if (Array.isArray(backup.metadata)) {
-                    for (const record of backup.metadata) {
-                        if (record && record.id) await ImdbDatabase.saveMetadata(record.id, record);
-                    }
+                    await ImdbDatabase.replaceAllMetadata(backup.metadata);
                 }
                 if (Array.isArray(backup.visuals)) localStorage.setItem('myVisuals', JSON.stringify(backup.visuals));
                 if (backup.defaultTableConfig && typeof backup.defaultTableConfig === 'object') localStorage.setItem('myDefaultTableConfig', JSON.stringify(backup.defaultTableConfig));
