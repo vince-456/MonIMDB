@@ -34,7 +34,7 @@ function deleteVisual(event, index) {
         let visuals = JSON.parse(localStorage.getItem('myVisuals') || '[]');
         visuals.splice(index, 1);
         localStorage.setItem('myVisuals', JSON.stringify(visuals));
-        window.location.href = "Accueil.html";
+        window.location.href = "index.html";
     }
 }
 
