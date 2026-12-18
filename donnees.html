@@ -122,7 +122,9 @@
                     <input id="tmdbRetryMissing" type="checkbox" style="accent-color:#c6a75e;"> Réessayer les titres non trouvés lors des précédents passages
                 </label>
                 <div class="app-form-actions">
-                    <button id="runTmdbBatch" class="app-button primary" type="button">Enrichir le prochain lot</button>
+                    <button id="runTmdbBatch" class="app-button" type="button">Enrichir le prochain lot</button>
+                    <button id="runTmdbAll" class="app-button primary" type="button">Enrichir toute la bibliothèque</button>
+                    <button id="stopTmdb" class="app-button danger" type="button" disabled>Arrêter après l’œuvre en cours</button>
                 </div>
                 <p id="tmdbStatus" class="app-status" role="status" aria-live="polite">Aucun enrichissement lancé.</p>
                 <div class="app-card" style="padding:10px 12px;background:#0e0e0e;">
@@ -149,7 +151,7 @@
     </main>
 
     <script src="import.js?v=5"></script>
-    <script src="tmdb.js?v=1"></script>
+    <script src="tmdb.js?v=2"></script>
 </body>
 
 </html>
