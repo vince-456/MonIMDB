@@ -5,6 +5,20 @@ let episodes=[],metadataById=new Map(),chart=null,groups=new Map();
 function getEpisodeMeta(row){
  return metadataById.get(String(row.Const))||{};
 }
+function makePoster(path,alt){
+ if(!path)return null;
+ const img=document.createElement('img');
+ img.className='app-poster';
+ img.src='https://image.tmdb.org/t/p/w185'+path;
+ img.alt=alt||'Affiche TMDB';
+ img.loading='lazy';
+ img.style.width='34px';
+ img.style.height='50px';
+ img.style.marginRight='8px';
+ img.style.verticalAlign='middle';
+ img.onerror=()=>img.remove();
+ return img;
+}
 function seasonNumber(row){
  const meta=getEpisodeMeta(row);
  const value=meta.seasonNumber!=null?meta.seasonNumber:(meta.tmdb&&meta.tmdb.seasonNumber);
@@ -18,6 +32,9 @@ function episodeNumber(row){
 function makeEpisodeRow(row,index){
  const el=document.createElement('div');el.className='app-list-row';
  const rank=document.createElement('span');rank.className='app-list-rank';rank.textContent=String(index+1).padStart(2,'0');
+ const meta=getEpisodeMeta(row),tmdb=meta.tmdb||{};
+ const poster=makePoster(tmdb.posterPath,'Affiche de '+(meta.seriesTitle||row.Title));
+ if(poster)el.appendChild(poster);
  const main=document.createElement('div');main.className='app-list-main';
  const link=document.createElement('a');link.className='app-list-title';link.href='fiche.html?const='+encodeURIComponent(row.Const);link.textContent=row.Title;
  const sub=document.createElement('span');sub.className='app-list-sub';
@@ -78,6 +95,8 @@ function renderEpisodeTable(target){
   const season=seasonNumber(row),episode=episodeNumber(row),diff=mine-imdb;
   const tr=document.createElement('tr');
   const titleTd=document.createElement('td'),link=document.createElement('a');
+  const poster=makePoster((meta.tmdb||{}).posterPath,'Affiche de '+(meta.seriesTitle||row.Title));
+  if(poster)titleTd.appendChild(poster);
   link.href='fiche.html?const='+encodeURIComponent(row.Const);link.className='app-text-link';link.textContent=row.Title||'Titre inconnu';titleTd.appendChild(link);
   const values=[
    meta.seriesTitle||'Non associé',
@@ -117,7 +136,12 @@ function render(){
   const tr=document.createElement('tr');
   tr.style.cursor='pointer';
   tr.title='Afficher cette série';
-  [item.name,A.format(item.count),A.format(item.average,2),A.format(item.median,1),best?best.row.Title+' ('+A.format(best.rating,1)+')':'—'].forEach((value,i)=>{const td=document.createElement('td');td.textContent=value;if(i>0&&i<4)td.className='numeric';tr.appendChild(td);});
+  const nameCell=document.createElement('td');
+  const posterPath=item.items.map(row=>{const tmdb=getEpisodeMeta(row).tmdb||{};return tmdb.posterPath;}).find(Boolean);
+  const seriesPoster=makePoster(posterPath,'Affiche de '+item.name);
+  if(seriesPoster)nameCell.appendChild(seriesPoster);
+  const nameLabel=document.createElement('span');nameLabel.textContent=item.name;nameCell.appendChild(nameLabel);tr.appendChild(nameCell);
+  [A.format(item.count),A.format(item.average,2),A.format(item.median,1),best?best.row.Title+' ('+A.format(best.rating,1)+')':'—'].forEach((value,i)=>{const td=document.createElement('td');td.textContent=value;if(i>0&&i<3)td.className='numeric';tr.appendChild(td);});
   tr.addEventListener('click',()=>{$('seriesFilter').value=item.name;render();});
   body.appendChild(tr);
  });
@@ -155,8 +179,7 @@ function render(){
  const best=$('seriesBest');best.replaceChildren();
  target.map(row=>({row,rating:A.number(row['Your Rating'])})).filter(x=>Number.isFinite(x.rating)).sort((a,b)=>b.rating-a.rating).slice(0,8).forEach((x,i)=>best.appendChild(makeEpisodeRow(x.row,i)));
  const unlinked=$('unlinkedEpisodes');unlinked.replaceChildren();
- const byId=new Map(metadata.map(item=>[String(item.id),item]));
- episodes.filter(row=>!String((byId.get(String(row.Const))||{}).seriesTitle||'').trim()).slice(0,10).forEach((row,i)=>unlinked.appendChild(makeEpisodeRow(row,i)));
+ episodes.filter(row=>!String(getEpisodeMeta(row).seriesTitle||'').trim()).slice(0,10).forEach((row,i)=>unlinked.appendChild(makeEpisodeRow(row,i)));
  if(!unlinked.childElementCount){const note=document.createElement('div');note.className='app-empty';note.textContent='Tous les épisodes de la bibliothèque sont associés à une série.';unlinked.appendChild(note);}
 }
 async function init(){
