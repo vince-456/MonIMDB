@@ -7,47 +7,67 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-    <div id="navbar"></div><script src="database.js?v=4"></script><script src="navbar.js?v=5"></script><script src="analytics.js?v=4"></script>
+    <div id="navbar"></div>
+    <script src="database.js?v=4"></script>
+    <script src="navbar.js?v=5"></script>
+    <script src="analytics.js?v=4"></script>
     <main class="app-page">
-        <header class="app-heading-row"><div class="app-heading"><div class="app-eyebrow">Mes chiffres, sans approximation</div><h1>Statistiques.</h1><p>Une lecture détaillée de ton activité, de la distribution de tes notes et de tes préférences par période de sortie. Les dates de notation et les années de sortie sont analysées séparément.</p></div><div class="app-heading-actions"><a class="app-button" href="index.html">← Tableau de bord</a></div></header>
-        <section class="app-card app-card-pad">
-            <div class="app-card-heading"><div><h2>Configurer l'analyse</h2><p>Les filtres sont appliqués à tous les indicateurs de cette page.</p></div><button id="statsReset" class="app-button ghost">Réinitialiser</button></div>
-            <div class="app-form-grid">
-                <div class="app-field"><label for="statsType">Type de contenu</label><select class="app-select" id="statsType"><option value="all">Tous les contenus</option><option value="film">Films</option><option value="telefilm">Téléfilms</option><option value="episode">Épisodes</option><option value="series">Séries</option><option value="mini">Mini-séries</option><option value="other">Autres</option></select></div>
-                <div class="app-field"><label for="statsRatedYear">Année de notation</label><select class="app-select" id="statsRatedYear"><option value="all">Toutes les années</option></select></div>
+        <header class="app-heading-row">
+            <div class="app-heading">
+                <div class="app-eyebrow">Ta bibliothèque en chiffres</div>
+                <h1>Statistiques.</h1>
+                <p>Des graphiques simples calculés directement à partir de ton export IMDb.</p>
             </div>
-            <p id="statsFilterStatus" class="app-status"></p>
+            <div class="app-heading-actions"><a class="app-button" href="index.html">← Tableau de bord</a></div>
+        </header>
+        <section class="app-card app-card-pad">
+            <div class="app-card-heading">
+                <div><h2>Contenus analysés</h2><p>Tu peux limiter les statistiques à un type de contenu.</p></div>
+                <button id="statsReset" class="app-button ghost" type="button">Réinitialiser</button>
+            </div>
+            <div class="app-form-grid">
+                <div class="app-field">
+                    <label for="statsType">Type de contenu</label>
+                    <select class="app-select" id="statsType">
+                        <option value="all">Tous les contenus</option>
+                        <option value="film">Films</option>
+                        <option value="telefilm">Téléfilms</option>
+                        <option value="episode">Épisodes télévisés</option>
+                        <option value="series">Séries télévisées</option>
+                        <option value="mini">Mini-séries</option>
+                        <option value="other">Autres formats</option>
+                    </select>
+                </div>
+            </div>
+            <p id="statsFilterStatus" class="app-status" aria-live="polite"></p>
         </section>
         <div class="app-grid stats">
             <div class="app-card app-stat-card"><span class="app-stat-label">Éléments</span><strong id="sCount" class="app-stat-value">—</strong><span class="app-stat-note">Dans cette sélection</span></div>
             <div class="app-card app-stat-card"><span class="app-stat-label">Note moyenne</span><strong id="sAverage" class="app-stat-value">—</strong><span class="app-stat-note">Sur 10</span></div>
-            <div class="app-card app-stat-card"><span class="app-stat-label">Médiane</span><strong id="sMedian" class="app-stat-value">—</strong><span class="app-stat-note">Sur 10</span></div>
-            <div class="app-card app-stat-card"><span class="app-stat-label">Note 9 ou 10</span><strong id="sHigh" class="app-stat-value">—</strong><span class="app-stat-note">Part des notes élevées</span></div>
-            <div class="app-card app-stat-card"><span class="app-stat-label">Note 4 ou moins</span><strong id="sLow" class="app-stat-value">—</strong><span class="app-stat-note">Part des notes basses</span></div>
-            <div class="app-card app-stat-card"><span class="app-stat-label">Durée connue</span><strong id="sRuntime" class="app-stat-value">—</strong><span class="app-stat-note">Somme des durées renseignées</span></div>
+            <div class="app-card app-stat-card"><span class="app-stat-label">Note médiane</span><strong id="sMedian" class="app-stat-value">—</strong><span class="app-stat-note">Sur 10</span></div>
+            <div class="app-card app-stat-card"><span class="app-stat-label">Durée cumulée</span><strong id="sRuntime" class="app-stat-value">—</strong><span class="app-stat-note">Durées présentes dans le CSV</span></div>
         </div>
         <div class="app-dashboard-grid">
-            <section class="app-card app-chart-card"><div class="app-card-heading"><div><h2>Distribution des notes</h2><p>Répartition des notes personnelles de 1 à 10.</p></div></div><div class="app-chart-wrap"><canvas id="statsRatingChart"></canvas></div></section>
-            <section class="app-card app-chart-card"><div class="app-card-heading"><div><h2>Activité de notation</h2><p>Nombre d'entrées par date de notation.</p></div></div><div class="app-chart-wrap"><canvas id="statsActivityChart"></canvas></div></section>
+            <section class="app-card app-chart-card">
+                <div class="app-card-heading"><div><h2>Éléments par année de sortie</h2><p>Combien de titres de chaque année sont présents dans ta bibliothèque ?</p></div></div>
+                <div class="app-chart-wrap"><canvas id="statsYearCountChart" aria-label="Nombre d'éléments par année de sortie"></canvas></div>
+            </section>
+            <section class="app-card app-chart-card">
+                <div class="app-card-heading"><div><h2>Éléments par décennie</h2><p>La répartition de ta bibliothèque par décennie de sortie.</p></div></div>
+                <div class="app-chart-wrap"><canvas id="statsDecadeCountChart" aria-label="Nombre d'éléments par décennie de sortie"></canvas></div>
+            </section>
+            <section class="app-card app-chart-card">
+                <div class="app-card-heading"><div><h2>Répartition de tes notes</h2><p>Le nombre de notes personnelles attribuées, de 1 à 10.</p></div></div>
+                <div class="app-chart-wrap"><canvas id="statsRatingChart" aria-label="Distribution des notes personnelles"></canvas></div>
+            </section>
+            <section class="app-card app-chart-card">
+                <div class="app-card-heading"><div><h2>Note moyenne par décennie</h2><p>Pour comparer les décennies que tu as le plus appréciées.</p></div></div>
+                <div class="app-chart-wrap"><canvas id="statsDecadeChart" aria-label="Note moyenne par décennie de sortie"></canvas></div>
+            </section>
         </div>
-        <section class="app-card app-chart-card" style="margin-top:16px;">
-            <div class="app-card-heading"><div><h2>Évolution de ta moyenne de notation</h2><p>Moyenne de tes notes par année de notation. Les années avec moins de dix notes sont écartées.</p></div></div>
-            <div class="app-chart-wrap"><canvas id="statsRatingTrendChart"></canvas></div>
-        </section>
-        <section class="app-card app-chart-card" style="margin-top:16px;">
-            <div class="app-card-heading"><div><h2>Dates réelles de visionnage</h2><p>Nombre d'œuvres pour lesquelles tu as renseigné une date de visionnage personnelle. Cette courbe est distincte de Date Rated.</p></div></div>
-            <div class="app-chart-wrap"><canvas id="statsWatchedChart"></canvas></div>
-        </section>
-        <section class="app-card app-chart-card" style="margin-top:16px;">
-            <div class="app-card-heading"><div><h2>Appréciation selon la décennie de sortie</h2><p>Les décennies sont comparées selon les œuvres notées et non selon la date à laquelle tu leur as attribué une note.</p></div></div>
-            <div class="app-chart-wrap"><canvas id="statsDecadeChart"></canvas></div>
-        </section>
-        <div class="app-dashboard-grid" style="margin-top:16px;">
-            <section class="app-card app-card-pad"><div class="app-card-heading"><div><h2>Meilleures notes</h2><p>Les œuvres les mieux notées dans cette sélection.</p></div></div><div id="statsBest" class="app-list"></div></section>
-            <section class="app-card app-card-pad"><div class="app-card-heading"><div><h2>Notes les plus basses</h2><p>Les œuvres auxquelles tu as attribué les notes les plus faibles.</p></div></div><div id="statsWorst" class="app-list"></div></section>
-        </div>
-        <section class="app-card app-card-pad" style="margin-top:16px;"><div class="app-card-heading"><div><h2>Bilan par décennie</h2><p>Les groupes contenant moins de trois notes ne sont pas classés.</p></div></div><div id="decadeTable" class="app-table-wrap"></div></section>
+        <p class="app-status" style="margin-top:14px;">Les années et décennies correspondent à l'année de sortie IMDb, pas à la date à laquelle tu as regardé les œuvres.</p>
     </main>
-    <footer class="app-footer">MonIMDB · Les statistiques temporelles utilisent Date Rated pour l'activité et Year pour l'année de sortie.</footer>
-    <script src="statistiques.js?v=5"></script>
-</body></html>
+    <footer class="app-footer">MonIMDB · Toutes ces statistiques sont calculées à partir de ton export IMDb.</footer>
+    <script src="statistiques.js?v=6"></script>
+</body>
+</html>
