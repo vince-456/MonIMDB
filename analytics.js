@@ -21,11 +21,8 @@
             .replace(/[\u0300-\u036f]/g, '')
             .replace(/[^a-z0-9]/g, '');
     }
-    function readTitleType(row) {
+    function rawType(row) {
         if (!row || typeof row !== 'object') return '';
-        if (row['Title Type'] !== undefined && row['Title Type'] !== null && String(row['Title Type']).trim()) {
-            return String(row['Title Type']).trim();
-        }
         const key = Object.keys(row).find(name => {
             const normalized = normalizeType(name);
             return normalized === 'titletype' || normalized === 'type';
@@ -33,24 +30,26 @@
         return key ? String(row[key] || '').trim() : '';
     }
     function typeOf(row, metadata) {
-        const rawType = readTitleType(row);
-        const value = normalizeType(rawType);
-        if (value === 'tvepisode' || value === 'episode') return 'episode';
-        if (value === 'tvminiseries' || value === 'miniseries' || value === 'miniserie') return 'mini';
-        if (value === 'tvmovie' || value === 'telefilm' || value === 'televisionmovie' || value === 'tvfilm') return 'telefilm';
-        if (value === 'movie' || value === 'film' || value === 'featurefilm' || value === 'theatricalmovie') return 'film';
-        if (value === 'tvseries' || value === 'series' || value === 'webseries' || value === 'tvwebseries') return 'series';
-        if (value === 'short' || value === 'shortfilm' || value === 'tvshort') return 'short';
-        if (value === 'tvspecial' || value === 'special' || value === 'tvpilot' || value === 'pilot') return 'special';
-        if (value === 'video') return 'video';
-        if (value === 'videogame' || value === 'game') return 'game';
-        if (!rawType) {
-            const tmdb = metadata && (metadata.tmdb || metadata);
-            const mediaType = normalizeType(tmdb && tmdb.mediaType);
-            if (mediaType === 'episode') return 'episode';
-            if (mediaType === 'tv') return 'series';
-            if (mediaType === 'movie') return 'film';
-        }
+        const raw = rawType(row);
+        const value = normalizeType(raw);
+
+        // Recognize IMDb codes as well as readable labels and values with suffixes.
+        if (value.includes('tvepisode') || value === 'episode') return 'episode';
+        if (value.includes('tvminiseries') || value.includes('miniseries') || value === 'miniserie') return 'mini';
+        if (value.includes('tvmovie') || value.includes('telefilm') || value.includes('televisionmovie') || value.includes('tvfilm')) return 'telefilm';
+        if (value === 'movie' || value === 'film' || value.includes('featurefilm') || value.includes('theatricalmovie')) return 'film';
+        if (value.includes('tvseries') || value === 'series' || value.includes('webseries')) return 'series';
+        if (value === 'short' || value.includes('shortfilm') || value === 'tvshort') return 'short';
+        if (value.includes('tvspecial') || value === 'special' || value.includes('tvpilot') || value === 'pilot') return 'special';
+        if (value.includes('videogame') || value === 'game') return 'game';
+        if (value === 'video' || value.startsWith('video')) return 'video';
+
+        // Use enriched TMDB metadata when the source type is missing or unknown.
+        const tmdb = metadata && (metadata.tmdb || metadata);
+        const mediaType = normalizeType(tmdb && tmdb.mediaType);
+        if (mediaType === 'episode') return 'episode';
+        if (mediaType === 'tv') return 'series';
+        if (mediaType === 'movie') return 'film';
         return 'other';
     }
     function typeLabel(type) {
@@ -92,5 +91,5 @@
     function filterType(rows, type) {
         return type === 'all' ? rows.slice() : rows.filter(row => matchesType(row, type));
     }
-    global.MonIMDBAnalytics = Object.freeze({ number, average, median, typeOf, typeLabel, matchesType, split, date, format, filterType });
+    global.MonIMDBAnalytics = Object.freeze({ number, average, median, rawType, typeOf, typeLabel, matchesType, split, date, format, filterType });
 })(window);
