@@ -229,7 +229,7 @@
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
-                URL.revokeObjectURL(url);
+                window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
                 setMessage('Sauvegarde complète exportée : bibliothèque, fiches personnelles et visuels.', 'success');
             } catch (error) {
                 setMessage(error.message || 'Impossible de créer la sauvegarde.', 'error');
