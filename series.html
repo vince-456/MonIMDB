@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Séries — MonIMDB</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="app.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head><body>
+<div id="navbar"></div><script src="database.js?v=4"></script><script src="navbar.js?v=2"></script><script src="analytics.js?v=1"></script>
+<main class="app-page">
+<header class="app-heading-row"><div class="app-heading"><div class="app-eyebrow">Au-delà de l'épisode isolé</div><h1>Laboratoire des séries.</h1><p>Analyse tes épisodes notés et regroupe-les par série. Le rattachement utilise tes annotations personnelles afin d'éviter de deviner la série à partir du seul titre de l'épisode.</p></div><div class="app-heading-actions"><a class="app-button" href="index.html">← Tableau de bord</a><a class="app-button" href="donnees.html">Enrichir les données</a></div></header>
+<div class="app-grid stats">
+<div class="app-card app-stat-card"><span class="app-stat-label">Épisodes notés</span><strong id="episodeCount" class="app-stat-value">—</strong><span class="app-stat-note">Dans l'export IMDb</span></div>
+<div class="app-card app-stat-card"><span class="app-stat-label">Épisodes associés</span><strong id="linkedCount" class="app-stat-value">—</strong><span class="app-stat-note">Rattachés à une série</span></div>
+<div class="app-card app-stat-card"><span class="app-stat-label">Séries identifiées</span><strong id="seriesCount" class="app-stat-value">—</strong><span class="app-stat-note">Via tes fiches personnelles</span></div>
+<div class="app-card app-stat-card"><span class="app-stat-label">Note moyenne épisodes</span><strong id="episodeAverage" class="app-stat-value">—</strong><span class="app-stat-note">Sur 10</span></div>
+</div>
+<section class="app-callout"><strong>À savoir :</strong> l'export Ratings d'IMDb identifie les épisodes, mais ne fournit pas toujours un lien parent exploitable vers la série et la saison. Tu peux renseigner la série parente depuis la fiche d'un épisode ; les analyses par série s'actualisent ensuite automatiquement.</section>
+<section class="app-card app-card-pad" style="margin-top:16px;">
+<div class="app-card-heading"><div><h2>Comparer les séries</h2><p>Les résultats se basent sur les épisodes que tu as notés et rattachés.</p></div><span class="app-card-kicker">ÉPISODES</span></div>
+<div class="app-field" style="max-width:470px;"><label for="seriesFilter">Série sélectionnée</label><select class="app-select" id="seriesFilter"><option value="all">Toutes les séries associées</option></select></div>
+<p id="seriesStatus" class="app-status"></p>
+</section>
+<div class="app-dashboard-grid" style="margin-top:16px;">
+<section class="app-card app-chart-card"><div class="app-card-heading"><div><h2>Notes moyennes par série</h2><p>Comparaison des groupes contenant au moins deux épisodes notés.</p></div></div><div class="app-chart-wrap"><canvas id="seriesChart"></canvas></div></section>
+<section class="app-card app-card-pad"><div class="app-card-heading"><div><h2>Épisodes les mieux notés</h2><p>Dans la sélection actuelle.</p></div></div><div id="seriesBest" class="app-list"></div></section>
+</div>
+<section class="app-card app-card-pad" style="margin-top:16px;">
+<div class="app-card-heading"><div><h2>Vue par série</h2><p>Nombre d'épisodes, moyenne, médiane et meilleure note.</p></div></div>
+<div id="seriesTable" class="app-table-wrap"></div>
+</section>
+<section class="app-card app-card-pad" style="margin-top:16px;">
+<div class="app-card-heading"><div><h2>Épisodes non associés</h2><p>Ajoute une série parente depuis leur fiche pour les intégrer aux statistiques de saison et de série.</p></div></div>
+<div id="unlinkedEpisodes" class="app-list"></div>
+</section>
+</main><footer class="app-footer">MonIMDB · Les associations de séries sont sauvegardées localement dans les fiches personnelles.</footer>
+<script src="series.js?v=1"></script>
+</body></html>
