@@ -3,6 +3,7 @@
     const A = window.MonIMDBAnalytics;
     const $ = id => document.getElementById(id);
     let rows = [];
+    let metadataById = new Map();
     let charts = {};
     const number = A.number;
     function runtimeText(minutes) {
@@ -68,6 +69,16 @@
             if(!decades.has(decade))decades.set(decade,[]);
             decades.get(decade).push(rating);
         });
+        const watched = new Map();
+        selected.forEach(row => {
+            const meta = metadataById.get(String(row.Const)) || {};
+            const date = A.date(meta.watchedDate);
+            if (!date) return;
+            const key = String(date.getFullYear());
+            watched.set(key, (watched.get(key) || 0) + 1);
+        });
+        const watchedEntries = Array.from(watched.entries()).sort((a,b)=>a[0].localeCompare(b[0]));
+        draw('statsWatchedChart','line',watchedEntries.map(x=>x[0]),watchedEntries.map(x=>x[1]));
         const decadeRows=Array.from(decades.entries()).map(([decade,values])=>({decade,count:values.length,average:A.average(values),median:A.median(values)})).filter(item=>item.count>=3).sort((a,b)=>a.decade-b.decade);
         draw('statsDecadeChart','bar',decadeRows.map(x=>String(x.decade)),decadeRows.map(x=>Number(x.average.toFixed(2))),{scales:{x:{grid:{display:false}},y:{min:0,max:10}}});
         const rated=selected.map(row=>({row,rating:number(row['Your Rating'])})).filter(item=>Number.isFinite(item.rating));
@@ -87,9 +98,10 @@
     }
     async function init() {
         try {
-            const data=await ImdbDatabase.getDataset();
+            const [data,metadata]=await Promise.all([ImdbDatabase.getDataset(),ImdbDatabase.getAllMetadata()]);
             if(!data){$('statsFilterStatus').textContent='Importe un export IMDb dans la section Données pour commencer.';return;}
             rows=data.rows||[];
+            metadataById=new Map((metadata||[]).map(item=>[String(item.id),item]));
             const years=Array.from(new Set(rows.map(row=>{const d=A.date(row['Date Rated']);return d?String(d.getFullYear()):null;}).filter(Boolean))).sort((a,b)=>b.localeCompare(a));
             years.forEach(year=>{const option=document.createElement('option');option.value=year;option.textContent=year;$('statsRatedYear').appendChild(option);});
             $('statsType').addEventListener('change',render);$('statsRatedYear').addEventListener('change',render);
