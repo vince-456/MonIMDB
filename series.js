@@ -75,7 +75,7 @@ function render(){
   tr.addEventListener('click',()=>{$('seriesFilter').value=item.name;render();});
   body.appendChild(tr);
  });
- if(!seriesStats.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='Aucune série ne possède encore au moins deux épisodes associés avec une note valide.';tr.appendChild(td);body.appendChild(tr);}
+ if(!seriesStats.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='Aucune série ne possède encore au moins trois épisodes associés avec une note valide.';tr.appendChild(td);body.appendChild(tr);}
  t.appendChild(body);table.appendChild(t);
 
  const seasonGroups=new Map();
