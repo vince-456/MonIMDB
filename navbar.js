@@ -5,7 +5,7 @@ function createNavbar() {
     const savedVisuals = JSON.parse(localStorage.getItem('myVisuals') || '[]');
     const nav = document.createElement("nav");
 
-    let navHTML = `<a href="Accueil.html">Accueil</a>`;
+    let navHTML = `<a href="index.html">Accueil</a>`;
 
     savedVisuals.forEach((visual, index) => {
         const linkTarget = visual.type === 'bar' ? `graphique.html?id=${index}` : `Tableau.html?id=${index}`;
