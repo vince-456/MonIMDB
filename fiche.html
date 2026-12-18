@@ -11,6 +11,15 @@
 <section class="app-card app-card-pad">
 <div class="app-card-heading"><div><div class="app-eyebrow">Données de l'export</div><h2 id="recordOriginalTitle" style="margin:0;color:#eadcb9;">—</h2></div><a id="imdbLink" class="app-button" href="#" target="_blank" rel="noopener noreferrer">Ouvrir sur IMDb ↗</a></div>
 <div id="recordFacts" class="app-filterbar"></div>
+<div id="tmdbRecordPanel" hidden style="display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;margin-top:20px;padding-top:18px;border-top:1px solid #332f25;">
+    <img id="recordPoster" alt="" style="display:none;width:130px;max-height:195px;object-fit:cover;border:1px solid #51452d;border-radius:8px;background:#0d0d0d;">
+    <div style="min-width:0;">
+        <div class="app-card-kicker">ENRICHISSEMENT TMDB</div>
+        <p id="recordOverview" style="margin-top:8px;color:#aaa18c;font-size:.83rem;line-height:1.7;"></p>
+        <div id="recordTmdbDetails" style="display:grid;gap:6px;margin-top:10px;color:#8f897c;font-size:.77rem;line-height:1.5;"></div>
+        <a id="recordTmdbLink" class="app-text-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Voir la fiche TMDB ↗</a>
+    </div>
+</div>
 </section>
 <section class="app-card app-card-pad" style="margin-top:16px;">
 <div class="app-card-heading"><div><div class="app-eyebrow">Informations personnelles</div><h2 style="margin:0;color:#eadcb9;">Compléter ma fiche</h2><p>Ces informations sont sauvegardées dans ton navigateur, séparément des données du CSV.</p></div><span id="favoriteLabel" class="app-card-kicker">NON FAVORI</span></div>
@@ -29,5 +38,5 @@
 </section>
 </div>
 </main><footer class="app-footer">MonIMDB · Tes annotations personnelles restent dans le stockage local de ce navigateur.</footer>
-<script src="fiche.js?v=2"></script>
+<script src="fiche.js?v=3"></script>
 </body></html>
