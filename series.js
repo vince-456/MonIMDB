@@ -5,6 +5,10 @@ let episodes=[],metadataById=new Map(),chart=null,groups=new Map();
 function getEpisodeMeta(row){
  return metadataById.get(String(row.Const))||{};
 }
+function getSeriesTitle(row){
+ const meta=getEpisodeMeta(row),tmdb=meta.tmdb||{};
+ return String(meta.seriesTitle||(tmdb.mediaType==='episode'?tmdb.title:'')||'').trim();
+}
 function makePoster(path,alt){
  if(!path)return null;
  const img=document.createElement('img');
@@ -33,12 +37,12 @@ function makeEpisodeRow(row,index){
  const el=document.createElement('div');el.className='app-list-row';
  const rank=document.createElement('span');rank.className='app-list-rank';rank.textContent=String(index+1).padStart(2,'0');
  const meta=getEpisodeMeta(row),tmdb=meta.tmdb||{};
- const poster=makePoster(tmdb.posterPath,'Affiche de '+(meta.seriesTitle||row.Title));
+ const poster=makePoster(tmdb.posterPath,'Affiche de '+(getSeriesTitle(row)||row.Title));
  if(poster)el.appendChild(poster);
  const main=document.createElement('div');main.className='app-list-main';
  const link=document.createElement('a');link.className='app-list-title';link.href='fiche.html?const='+encodeURIComponent(row.Const);link.textContent=row.Title;
  const sub=document.createElement('span');sub.className='app-list-sub';
- const season=seasonNumber(row),episode=episodeNumber(row),seriesName=getEpisodeMeta(row).seriesTitle;
+ const season=seasonNumber(row),episode=episodeNumber(row),seriesName=getSeriesTitle(row);
  const position=season!=null?'S'+String(season).padStart(2,'0')+(episode!=null?' · E'+String(episode).padStart(2,'0'):''):'';
  sub.textContent=[seriesName,position,row.Year,row['Date Rated']].filter(Boolean).join(' · ');
  main.append(link,sub);const score=document.createElement('span');score.className='app-rating';score.textContent=A.format(A.number(row['Your Rating']),1);el.append(rank,main,score);return el;
@@ -49,7 +53,7 @@ function buildGroups(){
  let linked=0;
  episodes.forEach(row=>{
   const meta=byId.get(String(row.Const))||{};
-  const name=String(meta.seriesTitle||'').trim();
+  const name=getSeriesTitle(row);
   if(!name)return;
   linked++;
   if(!groups.has(name))groups.set(name,[]);
@@ -72,10 +76,10 @@ function renderEpisodeTable(target){
  const visible=target.filter(row=>{
   if(!query)return true;
   const meta=getEpisodeMeta(row);
-  return [row.Title,meta.seriesTitle,row['Original Title']].join(' ').toLocaleLowerCase('fr').includes(query);
+  return [row.Title,getSeriesTitle(row),row['Original Title']].join(' ').toLocaleLowerCase('fr').includes(query);
  }).slice().sort((a,b)=>{
-  const nameA=String(getEpisodeMeta(a).seriesTitle||'');
-  const nameB=String(getEpisodeMeta(b).seriesTitle||'');
+  const nameA=getSeriesTitle(a);
+  const nameB=getSeriesTitle(b);
   if(nameA!==nameB)return nameA.localeCompare(nameB,'fr');
   const sA=seasonNumber(a),sB=seasonNumber(b);
   if(sA==null&&sB!=null)return 1;if(sA!=null&&sB==null)return -1;
@@ -95,7 +99,7 @@ function renderEpisodeTable(target){
   const season=seasonNumber(row),episode=episodeNumber(row),diff=mine-imdb;
   const tr=document.createElement('tr');
   const titleTd=document.createElement('td'),link=document.createElement('a');
-  const poster=makePoster((meta.tmdb||{}).posterPath,'Affiche de '+(meta.seriesTitle||row.Title));
+  const poster=makePoster((meta.tmdb||{}).posterPath,'Affiche de '+(getSeriesTitle(row)||row.Title));
   if(poster)titleTd.appendChild(poster);
   link.href='fiche.html?const='+encodeURIComponent(row.Const);link.className='app-text-link';link.textContent=row.Title||'Titre inconnu';titleTd.appendChild(link);
   const values=[
@@ -179,7 +183,7 @@ function render(){
  const best=$('seriesBest');best.replaceChildren();
  target.map(row=>({row,rating:A.number(row['Your Rating'])})).filter(x=>Number.isFinite(x.rating)).sort((a,b)=>b.rating-a.rating).slice(0,8).forEach((x,i)=>best.appendChild(makeEpisodeRow(x.row,i)));
  const unlinked=$('unlinkedEpisodes');unlinked.replaceChildren();
- episodes.filter(row=>!String(getEpisodeMeta(row).seriesTitle||'').trim()).slice(0,10).forEach((row,i)=>unlinked.appendChild(makeEpisodeRow(row,i)));
+ episodes.filter(row=>!getSeriesTitle(row)).slice(0,10).forEach((row,i)=>unlinked.appendChild(makeEpisodeRow(row,i)));
  if(!unlinked.childElementCount){const note=document.createElement('div');note.className='app-empty';note.textContent='Tous les épisodes de la bibliothèque sont associés à une série.';unlinked.appendChild(note);}
 }
 async function init(){
