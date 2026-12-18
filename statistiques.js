@@ -61,6 +61,23 @@
         selected.forEach(row => { const date=A.date(row['Date Rated']); if(date){const key=String(date.getFullYear());activity.set(key,(activity.get(key)||0)+1);} });
         const activityEntries=Array.from(activity.entries()).sort((a,b)=>a[0].localeCompare(b[0]));
         draw('statsActivityChart','line',activityEntries.map(x=>x[0]),activityEntries.map(x=>x[1]));
+
+        const ratingsByYear = new Map();
+        selected.forEach(row => {
+            const date=A.date(row['Date Rated']), rating=number(row['Your Rating']);
+            if(!date||!Number.isFinite(rating))return;
+            const year=String(date.getFullYear());
+            if(!ratingsByYear.has(year))ratingsByYear.set(year,[]);
+            ratingsByYear.get(year).push(rating);
+        });
+        const ratingTrend=Array.from(ratingsByYear.entries())
+            .map(([year,values])=>({year,count:values.length,average:A.average(values)}))
+            .filter(item=>item.count>=10)
+            .sort((a,b)=>a.year.localeCompare(b.year));
+        draw('statsRatingTrendChart','line',ratingTrend.map(x=>x.year),ratingTrend.map(x=>Number(x.average.toFixed(2))),{
+            plugins:{legend:{display:false},tooltip:{callbacks:{label:item=>A.format(item.raw,1)+'/10 · '+A.format(ratingTrend[item.dataIndex].count)+' notes'}}},
+            scales:{x:{grid:{display:false}},y:{min:0,max:10}}
+        });
         const decades = new Map();
         selected.forEach(row => {
             const year=number(row.Year), rating=number(row['Your Rating']);
