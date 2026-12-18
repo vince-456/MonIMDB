@@ -101,6 +101,12 @@ async function enrichItem(row,token,metadata){
   languages:languages,
   productionCompanies:mapped.companies,
   networks:mapped.networks,
+  collection:detail.belongs_to_collection?{
+   id:detail.belongs_to_collection.id,
+   name:detail.belongs_to_collection.name,
+   posterPath:detail.belongs_to_collection.poster_path||null,
+   backdropPath:detail.belongs_to_collection.backdrop_path||null
+  }:null,
   directors:mapped.directors,
   creators:mapped.creators,
   cast:mapped.cast,
