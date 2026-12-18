@@ -326,10 +326,12 @@
         if (decades.length) insights.push({ icon: '◷', title: 'Ta décennie favorite', body: 'Les années ' + decades[0].decade + ' obtiennent ' + oneDecimal.format(decades[0].average) + '/10 en moyenne (' + fmt.format(decades[0].count) + ' œuvres).' });
 
         const comparisons = filteredRows.map(row => ({ yours: number(row['Your Rating']), imdb: number(row['IMDb Rating']) })).filter(item => Number.isFinite(item.yours) && Number.isFinite(item.imdb));
-        if (comparisons.length) {
+        if (comparisons.length >= 10) {
             const difference = mean(comparisons.map(item => item.yours - item.imdb));
             const direction = difference > .15 ? 'plus généreux' : (difference < -.15 ? 'plus sévère' : 'proche');
             insights.push({ icon: '⇄', title: 'Ton rapport aux notes IMDb', body: 'Tu es en moyenne ' + direction + ' que la note publiée, avec un écart de ' + (difference > 0 ? '+' : '') + oneDecimal.format(difference) + ' point(s) sur ' + fmt.format(comparisons.length) + ' entrées comparables.' });
+        } else if (comparisons.length) {
+            insights.push({ icon: '⇄', title: 'Comparaison avec IMDb', body: fmt.format(comparisons.length) + ' entrée(s) possèdent les deux notes. Il en faut au moins 10 pour dégager une tendance générale.' });
         }
         if (rated.length) {
             const high = rated.filter(item => item.rating >= 9).length;
