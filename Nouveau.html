@@ -6,11 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Créer un Visuel - MonIMDB</title>
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
 </head>
 
 <body>
     <div id="navbar"></div>
+    <script src="database.js"></script>
     <script src="navbar.js"></script>
 
     <div class="container" style="padding: 50px; max-width: 700px; margin: auto;">
@@ -30,7 +30,7 @@
                 <input type="hidden" id="displayType_hidden">
             </div>
 
-            <button id="saveBtn"
+            <button id="saveBtn" disabled
                 style="width: 100%; padding: 15px; background: #1a1a1a; color: #c6a75e; border: 1px solid #c6a75e; font-weight: bold; cursor: pointer; border-radius: 5px; transition: 0.3s;">
                 CRÉER LA PAGE
             </button>
@@ -52,17 +52,23 @@
             { value: 'bar', label: 'Graphique (En préparation)' }
         ];
 
-        Papa.parse("MonIMDB.csv", {
-            download: true, header: true,
-            complete: function (results) {
-                const headers = results.meta.fields;
-                headers.forEach(h => {
-                    if (!excluded.includes(h.toLowerCase())) {
-                        const label = translationMap[h] || h;
-                        allHeaders.push({ value: h, label: label });
-                    }
-                });
+        ImdbDatabase.getDataset().then(function (dataset) {
+            if (!dataset) {
+                window.location.replace('index.html?reason=missing-data');
+                return;
             }
+
+            const headers = dataset.headers || [];
+            headers.forEach(h => {
+                if (!excluded.includes(h.toLowerCase())) {
+                    const label = translationMap[h] || h;
+                    allHeaders.push({ value: h, label: label });
+                }
+            });
+            document.getElementById('saveBtn').disabled = false;
+        }).catch(function (error) {
+            console.error('Erreur lors du chargement des données IMDb :', error);
+            window.location.replace('index.html?reason=storage-error');
         });
 
         function updateSuggestions(id, query) {
@@ -104,6 +110,10 @@
                 name: document.getElementById('visualName').value || "Nouveau Visuel",
                 type: document.getElementById('displayType_hidden').value
             };
+            if (config.type !== 'table' && config.type !== 'bar') {
+                alert("Choisis un type d'affichage avant de créer le visuel.");
+                return;
+            }
             if (config.type === 'table') {
                 Object.assign(config, JSON.parse(localStorage.getItem('myDefaultTableConfig') || '{}'));
             } else if (config.type === 'bar') {
