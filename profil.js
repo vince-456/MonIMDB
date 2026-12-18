@@ -44,11 +44,13 @@ function table(hostId,headers,rowsData){
  t.appendChild(body);host.appendChild(t);
 }
 function drawGenre(genres){
+ if(!window.Chart)return;
  if(charts.genre)charts.genre.destroy();
  const list=genres.slice(0,9).reverse();
  charts.genre=new Chart($('profileGenreChart'),{type:'bar',data:{labels:list.map(x=>x.name),datasets:[{data:list.map(x=>Number(x.average.toFixed(2))),backgroundColor:'rgba(198,167,94,.7)',borderRadius:5}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>A.format(c.raw,1)+'/10 · '+list[c.dataIndex].count+' notes'}}},scales:{x:{min:0,max:10},y:{grid:{display:false}}}}});
 }
 function drawScatter(items){
+ if(!window.Chart)return;
  if(charts.scatter)charts.scatter.destroy();
  const points=items.map(row=>({x:A.number(row['IMDb Rating']),y:A.number(row['Your Rating'])})).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
  charts.scatter=new Chart($('profileScatter'),{type:'scatter',data:{datasets:[{data:points,backgroundColor:'rgba(198,167,94,.55)',pointRadius:3,pointHoverRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'IMDb '+A.format(c.raw.x,1)+' · Toi '+A.format(c.raw.y,1)}}},scales:{x:{min:0,max:10,title:{display:true,text:'Note IMDb'}},y:{min:0,max:10,title:{display:true,text:'Ta note'}}}}});
