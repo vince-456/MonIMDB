@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-let running=false, tokenSaved=false;
+let running=false, tokenSaved=false, stopRequested=false;
 const API='https://api.themoviedb.org/3';
 function status(message,type){$('tmdbStatus').textContent=message;$('tmdbStatus').className='app-status'+(type?' '+type:'');}
 function progress(done,total){
@@ -144,6 +144,8 @@ async function runBatch(){
  if(running)return;
  running=true;
  $('runTmdbBatch').disabled=true;
+ if($('runTmdbAll'))$('runTmdbAll').disabled=true;
+ if($('stopTmdb'))$('stopTmdb').disabled=true;
  try{
   const token=await activeToken();
   const dataset=await ImdbDatabase.getDataset();
@@ -189,7 +191,79 @@ async function runBatch(){
   }
   status('Lot terminé : '+enriched+' œuvre(s) enrichie(s), '+notFound+' sans correspondance, '+errors+' erreur(s). Tu peux lancer le lot suivant.','success');
  }catch(error){status(error.message||'L’enrichissement a échoué.','error');}
- finally{running=false;$('runTmdbBatch').disabled=false;}
+ finally{
+  running=false;
+  $('runTmdbBatch').disabled=false;
+  if($('runTmdbAll'))$('runTmdbAll').disabled=false;
+  if($('stopTmdb'))$('stopTmdb').disabled=true;
+ }
+}
+async function runAll(){
+ if(running)return;
+ running=true;
+ stopRequested=false;
+ $('runTmdbBatch').disabled=true;
+ $('runTmdbAll').disabled=true;
+ $('stopTmdb').disabled=false;
+ try{
+  const token=await activeToken();
+  const dataset=await ImdbDatabase.getDataset();
+  if(!dataset||!Array.isArray(dataset.rows))throw new Error('Aucune bibliothèque IMDb à enrichir.');
+  const metadata=await ImdbDatabase.getAllMetadata();
+  const byId=new Map((metadata||[]).map(item=>[String(item.id),item]));
+  const retryMissing=$('tmdbRetryMissing').checked;
+  const candidates=dataset.rows.filter(row=>{
+   const meta=byId.get(String(row.Const))||{};
+   if(meta.tmdb&&meta.tmdb.enrichedAt)return false;
+   if(meta.tmdb&&meta.tmdb.status==='not_found'&&!retryMissing)return false;
+   return Boolean(row.Const);
+  });
+  if(!candidates.length){
+   status('Toutes les entrées ont déjà été enrichies ou vérifiées. Active « Réessayer les titres non trouvés » pour relancer les correspondances manquantes.','success');
+   progress(0,0);return;
+  }
+  let enriched=0,notFound=0,errors=0,completed=0,fatalError='';
+  progress(0,candidates.length);
+  status('Enrichissement complet lancé : '+candidates.length+' entrée(s) à traiter. Les fiches sont sauvegardées au fur et à mesure.','loading');
+  for(let i=0;i<candidates.length;i++){
+   if(stopRequested)break;
+   const row=candidates[i],existing=byId.get(String(row.Const))||{};
+   try{
+    const result=await enrichItem(row,token,existing);
+    if(result.found)enriched++;else notFound++;
+    const stored=await ImdbDatabase.getMetadata(row.Const);
+    if(stored)byId.set(String(row.Const),stored);
+   }catch(error){
+    errors++;
+    const errorMeta=Object.assign({},existing,{tmdb:{status:'error',error:error.message,checkedAt:new Date().toISOString()}});
+    await ImdbDatabase.saveMetadata(row.Const,errorMeta);
+    if([401,403,429].includes(error.status)){
+     fatalError=error.message;
+     completed=i+1;
+     progress(completed,candidates.length);
+     break;
+    }
+   }
+   completed=i+1;
+   progress(completed,candidates.length);
+   status('Enrichissement complet : '+completed+' / '+candidates.length+' · '+enriched+' trouvé(s) · '+notFound+' sans correspondance · '+errors+' erreur(s).','loading');
+   await wait(250);
+  }
+  if(fatalError){
+   status('Traitement interrompu par l’API : '+fatalError+'. Les fiches déjà traitées sont conservées ; tu peux reprendre plus tard.','error');
+  }else if(stopRequested){
+   status('Arrêt demandé. '+completed+' / '+candidates.length+' entrée(s) traitée(s). Les fiches déjà enrichies sont sauvegardées ; relance pour reprendre.','info');
+  }else{
+   status('Enrichissement complet terminé : '+enriched+' œuvre(s) enrichie(s), '+notFound+' sans correspondance, '+errors+' erreur(s).','success');
+  }
+ }catch(error){
+  status(error.message||'L’enrichissement complet a échoué.','error');
+ }finally{
+  running=false;
+  $('runTmdbBatch').disabled=false;
+  $('runTmdbAll').disabled=false;
+  $('stopTmdb').disabled=true;
+ }
 }
 async function init(){
  try{
@@ -200,6 +274,12 @@ async function init(){
  $('testTmdbToken').addEventListener('click',testToken);
  $('clearTmdbToken').addEventListener('click',clearToken);
  $('runTmdbBatch').addEventListener('click',runBatch);
+ $('runTmdbAll').addEventListener('click',runAll);
+ $('stopTmdb').addEventListener('click',function(){
+  stopRequested=true;
+  $('stopTmdb').disabled=true;
+  status('Arrêt demandé : le traitement s’arrêtera après l’œuvre actuellement en cours…','loading');
+ });
 }
 document.addEventListener('DOMContentLoaded',init);
 })();
