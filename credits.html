@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crédits et sources — MonIMDB</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="app.css">
+</head><body>
+<div id="navbar"></div><script src="database.js?v=4"></script><script src="navbar.js?v=2"></script>
+<main class="app-page">
+<header class="app-heading-row"><div class="app-heading"><div class="app-eyebrow">Transparence et sources</div><h1>Crédits &amp; sources.</h1><p>Les données personnelles et les métadonnées de catalogue proviennent de sources distinctes. Cette page précise leur rôle dans MonIMDB.</p></div><div class="app-heading-actions"><a class="app-button" href="index.html">← Accueil</a></div></header>
+<section class="app-card app-card-pad">
+<div class="app-card-heading"><div><h2>The Movie Database (TMDB)</h2><p>Source optionnelle des affiches, images et métadonnées de films et de séries.</p></div><span class="app-card-kicker">CATALOGUE</span></div>
+<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:8px 0 20px;">
+<img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="The Movie Database" style="width:min(190px,45%);height:auto;max-height:70px;object-fit:contain;">
+<div style="color:#aaa18c;font-size:.81rem;line-height:1.6;">MonIMDB utilise l'API TMDB pour enrichir les fiches lorsque l'utilisateur active cette fonction avec son propre token.</div>
+</div>
+<div class="app-callout" style="font-size:.9rem;"><strong>This product uses the TMDB API but is not endorsed or certified by TMDB.</strong></div>
+<p style="margin-top:16px;color:#999184;font-size:.84rem;line-height:1.7;">Les données et images affichées grâce à cette intégration sont fournies par TMDB. MonIMDB n'affirme pas en détenir les droits. L'utilisation de l'API gratuite est destinée aux projets non commerciaux et doit respecter les conditions d'attribution de TMDB.</p>
+<p style="margin-top:12px;"><a class="app-text-link" href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">Visiter The Movie Database ↗</a><span style="padding:0 10px;color:#494234;">·</span><a class="app-text-link" href="https://developer.themoviedb.org/docs/faq" target="_blank" rel="noopener noreferrer">Documentation et conditions d'utilisation ↗</a><span style="padding:0 10px;color:#494234;">·</span><a class="app-text-link" href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener noreferrer">Logos et attribution ↗</a></p>
+</section>
+<section class="app-card app-card-pad" style="margin-top:16px;">
+<div class="app-card-heading"><div><h2>IMDb</h2><p>Source des données personnelles du catalogue noté.</p></div><span class="app-card-kicker">HISTORIQUE</span></div>
+<p style="color:#aaa18c;font-size:.84rem;line-height:1.7;">Les notes personnelles, dates de notation, titres, identifiants IMDb et champs du fichier Ratings proviennent de l'export CSV fourni par chaque utilisateur. MonIMDB ne se connecte pas au compte IMDb et ne récupère pas automatiquement les données privées de celui-ci.</p>
+<a class="app-text-link" href="https://www.imdb.com/" target="_blank" rel="noopener noreferrer">Visiter IMDb ↗</a>
+</section>
+<section class="app-card app-card-pad" style="margin-top:16px;">
+<div class="app-card-heading"><div><h2>Stockage et confidentialité</h2><p>Architecture locale par défaut.</p></div><span class="app-card-kicker">LOCAL</span></div>
+<p style="color:#aaa18c;font-size:.84rem;line-height:1.7;">Les exports CSV importés, les fiches personnelles, les réglages et le token TMDB sont conservés dans le navigateur de l'utilisateur. Ils ne sont pas envoyés vers un serveur MonIMDB. Les images et informations enrichies sont demandées directement à TMDB uniquement lorsque l'utilisateur lance cette fonction.</p>
+</section>
+</main><footer class="app-footer">MonIMDB · Projet personnel indépendant.</footer>
+</body></html>
