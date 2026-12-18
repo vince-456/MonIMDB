@@ -1,0 +1,3 @@
+# Export IMDb personnel : ne jamais publier les notes d'un compte
+MonIMDB.csv
+*.ratings.csv
