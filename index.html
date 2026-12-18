@@ -1,86 +1,121 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Importe ton export IMDb et explore tes notes avec des tableaux et graphiques personnalisés.">
-    <title>MonIMDB - Mes données</title>
+    <meta name="description" content="Explore tes notes IMDb, ton profil cinématographique et tes habitudes de visionnage avec MonIMDB.">
+    <title>MonIMDB — Tableau de bord</title>
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <link rel="stylesheet" href="app.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-
 <body>
     <div id="navbar"></div>
-    <script src="database.js?v=3"></script>
-    <script src="navbar.js"></script>
+    <script src="database.js?v=4"></script>
+    <script src="navbar.js?v=2"></script>
 
-    <main class="data-page">
-        <header class="data-intro">
-            <div class="data-eyebrow">VOTRE BIBLIOTHÈQUE, VOS ANALYSES</div>
-            <h1>MonIMDB</h1>
-            <p>Importe ton fichier IMDb Ratings une seule fois. Tes données restent enregistrées dans ce navigateur et sont automatiquement retrouvées à chaque visite.</p>
-        </header>
-
-        <section class="data-manager-card" aria-label="Gestion des données IMDb">
-            <div id="emptyDatasetState" class="dataset-state" hidden>
-                <div class="dataset-state-icon" aria-hidden="true">⇧</div>
-                <div>
-                    <h2>Commencer avec un fichier IMDb</h2>
-                    <p>Aucun fichier n’est encore enregistré dans ce navigateur. Dépose ton export IMDb Ratings ci-dessous pour créer ta bibliothèque.</p>
+    <main class="app-page">
+        <section class="app-heading-row">
+            <div class="app-heading">
+                <div class="app-eyebrow">Ton univers cinématographique</div>
+                <h1>Ton histoire en images.</h1>
+                <p>Un regard d'ensemble sur tes films, tes séries et tes notes. Explore tes habitudes, découvre tes préférences et croise librement les informations de ta bibliothèque.</p>
+                <div class="app-filterbar">
+                    <span id="dashboardIntroCount" class="app-muted" style="font-size:.77rem;">Chargement de ta bibliothèque…</span>
+                    <span aria-hidden="true" style="color:#51452d;">•</span>
+                    <span id="dashboardLoadedAt" class="app-muted" style="font-size:.77rem;"></span>
                 </div>
             </div>
-
-            <div id="loadedDatasetState" class="dataset-state dataset-state-loaded" hidden>
-                <div class="dataset-state-icon" aria-hidden="true">✓</div>
-                <div class="dataset-state-details">
-                    <div class="dataset-state-topline">
-                        <span class="dataset-state-label">BIBLIOTHÈQUE ENREGISTRÉE</span>
-                        <span class="dataset-state-badge">Données disponibles</span>
-                    </div>
-                    <h2 id="datasetCount">0 titre enregistré</h2>
-                    <p id="datasetFileName" class="dataset-file-name"></p>
-                    <p id="datasetImportedAt" class="dataset-import-date"></p>
-                </div>
-            </div>
-
-            <div class="data-divider"></div>
-
-            <div class="data-import-heading">
-                <div>
-                    <h2>Importer un fichier CSV</h2>
-                    <p>Tu peux importer un nouvel export à tout moment. Il remplacera le précédent après confirmation.</p>
-                </div>
-            </div>
-
-            <div id="csvDropZone" class="csv-drop-zone">
-                <input id="csvFileInput" type="file" accept=".csv,text/csv" hidden>
-                <div class="csv-drop-icon" aria-hidden="true">⇧</div>
-                <strong>Glisse ton fichier CSV ici</strong>
-                <span>ou sélectionne-le depuis ton ordinateur</span>
-                <button id="chooseCsvButton" type="button" class="data-primary-button">CHOISIR UN FICHIER CSV</button>
-                <small>Export IMDb Ratings · Format .csv</small>
-            </div>
-
-            <p id="importMessage" class="import-message" role="status" aria-live="polite"></p>
-
-            <div id="continueActions" class="data-continue-actions" hidden>
-                <a href="Nouveau.html" class="data-primary-button">CRÉER UN VISUEL</a>
-                <button id="restoreBackupButton" type="button" class="data-secondary-button" hidden>RESTAURER L’IMPORT PRÉCÉDENT</button>
-            </div>
-
-            <div class="data-privacy-note">
-                <span aria-hidden="true">🔒</span>
-                <p><strong>Stockage privé sur cet appareil.</strong> Le fichier CSV n’est pas envoyé sur un serveur : les données sont conservées dans le stockage local de ton navigateur.</p>
+            <div class="app-heading-actions">
+                <a class="app-button primary" href="explorateur.html">Explorer mes données ↗</a>
+                <a class="app-button" href="donnees.html">Gérer ma bibliothèque</a>
             </div>
         </section>
 
-        <footer class="data-footer">
-            Les données sont propres à ce navigateur. Pense à conserver ton CSV original comme sauvegarde.
-        </footer>
+        <section id="dashboardEmptyState" class="app-empty" hidden>
+            <strong>Bienvenue dans MonIMDB.</strong>
+            <p id="dashboardEmptyMessage">Pour commencer, importe ton export IMDb Ratings. Il restera enregistré dans ce navigateur.</p>
+            <a class="app-button primary" href="donnees.html" style="margin-top:16px;">Importer mon fichier IMDb</a>
+        </section>
+
+        <div id="dashboardContent" hidden>
+            <div class="app-card app-card-pad" style="margin-bottom:16px;">
+                <div class="app-card-heading" style="margin-bottom:10px;">
+                    <div><h2>Explorer une partie de ta bibliothèque</h2><p>Les indicateurs et graphiques s'adaptent à tes filtres.</p></div>
+                    <span id="dashboardFilterBadge" class="app-card-kicker">Tout le catalogue</span>
+                </div>
+                <div class="app-filterbar" style="margin-top:0;">
+                    <button class="app-filter-chip" data-type-filter="all" aria-pressed="true">Tout</button>
+                    <button class="app-filter-chip" data-type-filter="film" aria-pressed="false">Films</button>
+                    <button class="app-filter-chip" data-type-filter="episode" aria-pressed="false">Épisodes</button>
+                    <button class="app-filter-chip" data-type-filter="series" aria-pressed="false">Séries</button>
+                    <button class="app-filter-chip" data-type-filter="mini" aria-pressed="false">Mini-séries</button>
+                    <button class="app-filter-chip" data-type-filter="other" aria-pressed="false">Autres</button>
+                    <button id="resetDashboardFilters" class="app-button ghost" hidden>Réinitialiser</button>
+                </div>
+                <div style="position:relative;max-width:560px;margin-top:13px;">
+                    <input id="dashboardSearch" class="app-input" type="search" placeholder="Rechercher un titre, réalisateur ou genre…" autocomplete="off">
+                    <div id="dashboardSearchResults" class="app-card app-card-pad" hidden style="position:absolute;z-index:20;top:calc(100% + 7px);left:0;right:0;max-height:360px;overflow:auto;padding:9px;"></div>
+                </div>
+            </div>
+
+            <div class="app-grid stats">
+                <div class="app-card app-stat-card"><span class="app-stat-label">Éléments notés</span><strong id="statTotal" class="app-stat-value">—</strong><span id="statsScope" class="app-stat-note">Toute la bibliothèque</span></div>
+                <div class="app-card app-stat-card"><span class="app-stat-label">Films</span><strong id="statFilms" class="app-stat-value">—</strong><span class="app-stat-note">Films et téléfilms</span></div>
+                <div class="app-card app-stat-card"><span class="app-stat-label">Épisodes</span><strong id="statEpisodes" class="app-stat-value">—</strong><span class="app-stat-note">Entrées de type épisode</span></div>
+                <div class="app-card app-stat-card"><span class="app-stat-label">Note moyenne</span><strong id="statAverage" class="app-stat-value">—</strong><span class="app-stat-note">Moyenne de tes notes</span></div>
+                <div class="app-card app-stat-card"><span class="app-stat-label">Médiane</span><strong id="statMedian" class="app-stat-value">—</strong><span class="app-stat-note">Valeur centrale</span></div>
+                <div class="app-card app-stat-card"><span class="app-stat-label">Temps estimé</span><strong id="statRuntime" class="app-stat-value">—</strong><span class="app-stat-note">Durées renseignées dans le CSV</span></div>
+            </div>
+
+            <div class="app-dashboard-grid">
+                <section class="app-card app-chart-card">
+                    <div class="app-card-heading"><div><h2>Répartition de tes notes</h2><p>Combien d'œuvres as-tu attribué à chaque note ?</p></div><span class="app-card-kicker">1 — 10</span></div>
+                    <div class="app-chart-wrap"><canvas id="ratingChart" aria-label="Répartition des notes personnelles"></canvas></div>
+                </section>
+                <section class="app-card app-chart-card">
+                    <div class="app-card-heading"><div><h2>Ton activité</h2><p>Évolution de tes dates de notation.</p></div></div>
+                    <div class="app-filterbar" style="margin:0 0 8px;">
+                        <button id="activityYear" class="app-filter-chip is-active">Années</button>
+                        <button id="activityMonth" class="app-filter-chip">Mois</button>
+                    </div>
+                    <div class="app-chart-wrap"><canvas id="activityChart" aria-label="Évolution du nombre de notes"></canvas></div>
+                </section>
+                <section class="app-card app-chart-card">
+                    <div class="app-card-heading"><div><h2>Genres les mieux notés</h2><p>Classement des genres ayant au moins trois notes.</p></div><a class="app-text-link" href="profil.html">Voir le profil ↗</a></div>
+                    <div class="app-chart-wrap"><canvas id="genreChart" aria-label="Notes moyennes par genre"></canvas></div>
+                </section>
+                <section class="app-card app-card-pad">
+                    <div class="app-card-heading"><div><h2>Tes meilleures œuvres</h2><p>Les huit notes les plus élevées dans la sélection actuelle.</p></div><a class="app-text-link" href="statistiques.html">Tout voir ↗</a></div>
+                    <div id="topTitles" class="app-list"></div>
+                </section>
+            </div>
+
+            <div class="app-dashboard-grid" style="margin-top:16px;">
+                <section class="app-card app-card-pad">
+                    <div class="app-card-heading"><div><h2>Genres favoris</h2><p>Clique sur un genre pour filtrer tout le tableau de bord.</p></div></div>
+                    <div id="genreList" class="app-list"></div>
+                </section>
+                <section class="app-card app-card-pad">
+                    <div class="app-card-heading"><div><h2>Quelques observations</h2><p>Des tendances calculées à partir de tes notes, sans conclusions sur les petits échantillons.</p></div><span class="app-card-kicker">INSIGHTS</span></div>
+                    <div id="insightsList" class="app-insight-list"></div>
+                </section>
+            </div>
+
+            <section style="margin-top:28px;">
+                <div class="app-card-heading"><div><div class="app-eyebrow">Continuer l'exploration</div><h2 style="margin:0;color:#eadcb9;">Chaque facette de tes goûts.</h2></div></div>
+                <div class="app-section-grid">
+                    <a class="app-card app-section-card" href="statistiques.html"><span class="app-section-icon">▥</span><strong>Statistiques détaillées</strong><p>Décennies, activité, notes, durées et classements complets.</p><span class="app-text-link">Explorer les statistiques →</span></a>
+                    <a class="app-card app-section-card" href="profil.html"><span class="app-section-icon">✦</span><strong>Profil de goûts</strong><p>Genres, réalisateurs, acteurs à venir et croisements de préférences.</p><span class="app-text-link">Découvrir mon profil →</span></a>
+                    <a class="app-card app-section-card" href="series.html"><span class="app-section-icon">▣</span><strong>Laboratoire des séries</strong><p>Explorer tes épisodes notés et préparer l'analyse par série et saison.</p><span class="app-text-link">Analyser mes séries →</span></a>
+                    <a class="app-card app-section-card" href="explorateur.html"><span class="app-section-icon">⌘</span><strong>Explorateur libre</strong><p>Retrouver tes tableaux, tes graphiques et construire de nouvelles vues.</p><span class="app-text-link">Ouvrir l'explorateur →</span></a>
+                    <a class="app-card app-section-card" href="donnees.html"><span class="app-section-icon">⇧</span><strong>Gestion des données</strong><p>Importer, fusionner, sauvegarder et enrichir ton historique.</p><span class="app-text-link">Gérer ma bibliothèque →</span></a>
+                    <a class="app-card app-section-card" href="Nouveau.html"><span class="app-section-icon">＋</span><strong>Créer un visuel</strong><p>Conserver tes analyses personnalisées comme tu le fais déjà.</p><span class="app-text-link">Créer un tableau ou graphique →</span></a>
+                </div>
+            </section>
+        </div>
     </main>
-
-    <script src="import.js?v=3"></script>
+    <footer class="app-footer">MonIMDB · Tes données restent dans ce navigateur · Les statistiques sont calculées à partir de ton export IMDb.</footer>
+    <script src="dashboard.js?v=1"></script>
 </body>
-
 </html>
