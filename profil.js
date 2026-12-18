@@ -14,11 +14,15 @@ function fieldValues(row,field){
 }
 function selectedRows(){
  const type=$('profileType').value,genre=$('profileGenre').value,decade=$('profileDecade').value,director=$('profileDirector').value;
+ const actor=$('profileActor').value,country=$('profileCountry').value,language=$('profileLanguage').value;
  return rows.filter(row=>{
   if(type!=='all'&&A.typeOf(row)!==type)return false;
   if(genre!=='all'&&!fieldValues(row,'Genres').includes(genre))return false;
   if(decade!=='all'){const y=A.number(row.Year);if(!Number.isFinite(y)||String(Math.floor(y/10)*10)!==decade)return false;}
   if(director!=='all'&&!fieldValues(row,'Directors').includes(director))return false;
+  if(actor!=='all'&&!fieldValues(row,'Actors').includes(actor))return false;
+  if(country!=='all'&&!fieldValues(row,'Countries').includes(country))return false;
+  if(language!=='all'&&!fieldValues(row,'Languages').includes(language))return false;
   return true;
  });
 }
@@ -97,8 +101,15 @@ async function init(){
   decades.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d+'s';$('profileDecade').appendChild(o);});
   const directors=Array.from(new Set(rows.flatMap(r=>fieldValues(r,'Directors')))).sort((a,b)=>a.localeCompare(b,'fr'));
   directors.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;$('profileDirector').appendChild(o);});
-  ['profileType','profileGenre','profileDecade','profileDirector'].forEach(id=>$(id).addEventListener('change',update));
-  $('profileReset').addEventListener('click',()=>{['profileType','profileGenre','profileDecade','profileDirector'].forEach(id=>$(id).value='all');update();});
+  const actors=Array.from(new Set(rows.flatMap(r=>fieldValues(r,'Actors')))).sort((a,b)=>a.localeCompare(b,'fr'));
+  const countries=Array.from(new Set(rows.flatMap(r=>fieldValues(r,'Countries')))).sort((a,b)=>a.localeCompare(b,'fr'));
+  const languages=Array.from(new Set(rows.flatMap(r=>fieldValues(r,'Languages')))).sort((a,b)=>a.localeCompare(b,'fr'));
+  [['profileActor',actors],['profileCountry',countries],['profileLanguage',languages]].forEach(([id,values])=>{
+   values.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;$(id).appendChild(option);});
+  });
+  const filterIds=['profileType','profileGenre','profileDecade','profileDirector','profileActor','profileCountry','profileLanguage'];
+  filterIds.forEach(id=>$(id).addEventListener('change',update));
+  $('profileReset').addEventListener('click',()=>{filterIds.forEach(id=>$(id).value='all');update();});
   update();
  }catch(error){$('profileStatus').textContent='Erreur de chargement : '+error.message;}
 }
