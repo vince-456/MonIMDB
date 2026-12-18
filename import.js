@@ -69,12 +69,21 @@
         }
 
         function canonicalizeHeaders(sourceHeaders) {
-            const aliases = { 'const': 'Const', 'your rating': 'Your Rating', 'title': 'Title' };
+            const aliases = {
+                'const': 'Const',
+                'your rating': 'Your Rating',
+                'title': 'Title',
+                'title type': 'Title Type',
+                'title_type': 'Title Type',
+                'titletype': 'Title Type',
+                'type': 'Title Type'
+            };
             const rename = {};
             const finalHeaders = [];
             sourceHeaders.forEach(function (sourceHeader) {
                 const cleaned = String(sourceHeader || '').replace(/^\uFEFF/, '').trim();
-                const canonical = aliases[cleaned.toLowerCase()] || cleaned;
+                const aliasKey = cleaned.toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+                const canonical = aliases[aliasKey] || aliases[cleaned.toLowerCase()] || cleaned;
                 rename[sourceHeader] = canonical;
                 if (cleaned && !finalHeaders.includes(canonical)) finalHeaders.push(canonical);
             });
@@ -186,6 +195,9 @@
                         await ImdbDatabase.saveDataset({ rows: finalRows, headers: finalHeaders, fileName: file.name });
                         const warningCount = results.errors ? results.errors.length : 0;
                         if (warningCount) messageSummary += ' ' + warningCount + ' avertissement(s) de lecture.';
+                        if (!headers.includes('Title Type')) {
+                            messageSummary += ' Attention : la colonne « Title Type » est absente ; certains contenus ne pourront pas être classés précisément sans elle.';
+                        }
                         messageSummary += ' Tes données restent enregistrées dans ce navigateur.';
                         setMessage(messageSummary, 'success');
                         await refreshStatus();
