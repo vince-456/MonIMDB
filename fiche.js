@@ -34,6 +34,8 @@ async function init(){
   $('watchedDate').value=metadata.watchedDate||'';
   $('rewatchCount').value=Number.isFinite(Number(metadata.rewatchCount))?metadata.rewatchCount:0;
   $('seriesTitle').value=metadata.seriesTitle||'';
+  $('seasonNumber').value=metadata.seasonNumber!=null?metadata.seasonNumber:(metadata.tmdb&&metadata.tmdb.seasonNumber!=null?metadata.tmdb.seasonNumber:'');
+  $('episodeNumber').value=metadata.episodeNumber!=null?metadata.episodeNumber:(metadata.tmdb&&metadata.tmdb.episodeNumber!=null?metadata.tmdb.episodeNumber:'');
   $('personalTags').value=Array.isArray(metadata.tags)?metadata.tags.join(', '):'';
   $('personalComment').value=metadata.comment||'';
   $('isFavorite').checked=Boolean(metadata.favorite);
@@ -49,6 +51,8 @@ async function save(){
   watchedDate:$('watchedDate').value,
   rewatchCount:Math.max(0,Math.min(999,Math.floor(Number($('rewatchCount').value)||0))),
   seriesTitle:$('seriesTitle').value.trim(),
+  seasonNumber:$('seasonNumber').value===''?null:Math.max(0,Math.floor(Number($('seasonNumber').value)||0)),
+  episodeNumber:$('episodeNumber').value===''?null:Math.max(0,Math.floor(Number($('episodeNumber').value)||0)),
   tags:$('personalTags').value.split(',').map(value=>value.trim()).filter(Boolean),
   comment:$('personalComment').value.trim(),
   favorite:$('isFavorite').checked
@@ -58,7 +62,7 @@ async function save(){
 }
 async function remove(){
  if(!window.confirm('Effacer les annotations personnelles de cette œuvre ? Les données IMDb ne seront pas modifiées.'))return;
- try{await ImdbDatabase.deleteMetadata(constId);$('watchedDate').value='';$('rewatchCount').value=0;$('seriesTitle').value='';$('personalTags').value='';$('personalComment').value='';$('isFavorite').checked=false;updateFavoriteLabel();status('Annotations personnelles effacées.','success');}
+ try{await ImdbDatabase.deleteMetadata(constId);$('watchedDate').value='';$('rewatchCount').value=0;$('seriesTitle').value='';$('seasonNumber').value='';$('episodeNumber').value='';$('personalTags').value='';$('personalComment').value='';$('isFavorite').checked=false;updateFavoriteLabel();status('Annotations personnelles effacées.','success');}
  catch(error){status('Suppression impossible : '+error.message,'error');}
 }
 document.addEventListener('DOMContentLoaded',init);
