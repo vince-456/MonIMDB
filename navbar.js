@@ -49,7 +49,8 @@
             { label: 'Profil', href: 'profil.html', files: ['profil.html'] },
             { label: 'Séries', href: 'series.html', files: ['series.html'] },
             { label: 'Explorateur', href: 'explorateur.html', files: ['explorateur.html', 'Nouveau.html', 'Tableau.html', 'graphique.html'] },
-            { label: 'Données', href: 'donnees.html', files: ['donnees.html'] }
+            { label: 'Données', href: 'donnees.html', files: ['donnees.html'] },
+            { label: 'Crédits', href: 'credits.html', files: ['credits.html'] }
         ];
 
         sections.forEach(function (section) {
