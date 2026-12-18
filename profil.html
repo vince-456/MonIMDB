@@ -19,6 +19,8 @@
 <div class="app-field"><label for="profileActor">Acteur / actrice</label><select id="profileActor" class="app-select"><option value="all">Toutes les personnes</option></select></div>
 <div class="app-field"><label for="profileCountry">Pays de production</label><select id="profileCountry" class="app-select"><option value="all">Tous les pays</option></select></div>
 <div class="app-field"><label for="profileLanguage">Langue</label><select id="profileLanguage" class="app-select"><option value="all">Toutes les langues</option></select></div>
+<div class="app-field"><label for="profileStudio">Société / chaîne</label><select id="profileStudio" class="app-select"><option value="all">Toutes les sociétés et chaînes</option></select></div>
+<div class="app-field"><label for="profileCollection">Saga / collection</label><select id="profileCollection" class="app-select"><option value="all">Toutes les sagas et collections</option></select></div>
 </div>
 <p id="profileStatus" class="app-status"></p>
 </section>
@@ -40,11 +42,13 @@
 <section class="app-card app-card-pad"><div class="app-card-heading"><div><h2>Acteurs et actrices</h2><p>Classement selon tes notes des œuvres associées.</p></div></div><div id="actorTable" class="app-table-wrap"></div></section>
 <section class="app-card app-card-pad"><div class="app-card-heading"><div><h2>Pays de production</h2><p>Informations disponibles après enrichissement.</p></div></div><div id="countryTable" class="app-table-wrap"></div></section>
 <section class="app-card app-card-pad"><div class="app-card-heading"><div><h2>Langues originales</h2><p>Informations disponibles après enrichissement.</p></div></div><div id="languageTable" class="app-table-wrap"></div></section>
+<section class="app-card app-card-pad"><div class="app-card-heading"><div><h2>Sociétés de production et chaînes</h2><p>Classement selon les œuvres enrichies.</p></div></div><div id="studioTable" class="app-table-wrap"></div></section>
+<section class="app-card app-card-pad"><div class="app-card-heading"><div><h2>Sagas et collections</h2><p>Collections reconnues pour les films correspondants.</p></div></div><div id="collectionTable" class="app-table-wrap"></div></section>
 </div>
 <section class="app-card app-card-pad" style="margin-top:16px;">
 <div class="app-card-heading"><div><h2>Classement par genre</h2><p>Les moyennes ne sont affichées qu'à partir de trois notes personnelles exploitables.</p></div></div><div id="genreTable" class="app-table-wrap"></div>
 </section>
 <section class="app-callout" style="margin-top:18px;"><strong>Interprétation :</strong> la note IMDb publiée est une moyenne pondérée. L'écart affiché décrit une divergence avec le score publié, pas une comparaison avec la moyenne brute de tous les utilisateurs. Les acteurs, pays et langues ne figurent pas dans l'export Ratings standard ; ils nécessiteront un enrichissement de catalogue ultérieur.</section>
 </main><footer class="app-footer">MonIMDB · Profil calculé à partir de tes notes personnelles et des champs disponibles dans ton export.</footer>
-<script src="profil.js?v=3"></script>
+<script src="profil.js?v=4"></script>
 </body></html>
