@@ -49,7 +49,7 @@ async function init(){
 
 function renderTmdbDetails(tmdb){
  if(!tmdb||tmdb.status!=='enriched')return;
- const panel=$('tmdbRecordPanel');panel.hidden=false;
+ const panel=$('tmdbRecordPanel');panel.hidden=false;panel.style.display='grid';
  const poster=$('recordPoster');
  if(tmdb.posterPath){
   poster.src='https://image.tmdb.org/t/p/w342'+tmdb.posterPath;
