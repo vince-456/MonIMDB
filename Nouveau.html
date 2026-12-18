@@ -6,12 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Créer un Visuel - MonIMDB</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="app.css">
 </head>
 
 <body>
     <div id="navbar"></div>
-    <script src="database.js?v=3"></script>
-    <script src="navbar.js"></script>
+    <script src="database.js?v=4"></script>
+    <script src="navbar.js?v=2"></script>
 
     <div class="container" style="padding: 50px; max-width: 700px; margin: auto;">
         <h1 style="color: #c6a75e; margin-bottom: 20px;">Nouveau Visuel</h1>
@@ -49,12 +50,12 @@
 
         const displayTypes = [
             { value: 'table', label: 'Tableau' },
-            { value: 'bar', label: 'Graphique (En préparation)' }
+            { value: 'bar', label: 'Graphique' }
         ];
 
         ImdbDatabase.getDataset().then(function (dataset) {
             if (!dataset) {
-                window.location.replace('index.html?reason=missing-data');
+                window.location.replace('donnees.html?reason=missing-data');
                 return;
             }
 
@@ -68,7 +69,7 @@
             document.getElementById('saveBtn').disabled = false;
         }).catch(function (error) {
             console.error('Erreur lors du chargement des données IMDb :', error);
-            window.location.replace('index.html?reason=storage-error');
+            window.location.replace('donnees.html?reason=storage-error');
         });
 
         function updateSuggestions(id, query) {
