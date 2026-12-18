@@ -44,10 +44,14 @@
                 datasetImportedAt.textContent = 'Importé le ' + formatDate(dataset.importedAt);
                 // A stale redirect parameter must not display an error after the
                 // local database has loaded successfully.
-                const successMessage = message.classList.contains('error') &&
-                    (message.textContent.includes('Impossible de lire les données locales') ||
-                     message.textContent.includes('Commence par importer'));
-                if (successMessage) setMessage('', '');
+                // The data has loaded successfully. A stale query parameter
+                // must never leave the page looking blocked.
+                if (!message.classList.contains('success')) {
+                    setMessage('', '');
+                }
+                if (window.location.search) {
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
             } else {
                 emptyState.hidden = false;
                 loadedState.hidden = true;
