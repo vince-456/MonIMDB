@@ -2,129 +2,178 @@
     'use strict';
     const A = window.MonIMDBAnalytics;
     const $ = id => document.getElementById(id);
+    const number = A.number;
     let rows = [];
     let metadataById = new Map();
-    let charts = {};
-    const number = A.number;
+    const charts = Object.create(null);
+
     function runtimeText(minutes) {
-        const h = Math.floor(minutes / 60), d = Math.floor(h / 24);
-        return d ? d + ' j ' + (h % 24) + ' h' : h + ' h';
+        const totalHours = Math.floor(minutes / 60);
+        const days = Math.floor(totalHours / 24);
+        const hours = totalHours % 24;
+        if (days) return days + ' j ' + hours + ' h';
+        return totalHours + ' h';
     }
-    function listRow(index, item) {
-        const row = document.createElement('div'); row.className = 'app-list-row';
-        const rank = document.createElement('span'); rank.className = 'app-list-rank'; rank.textContent = String(index).padStart(2, '0');
-        const main = document.createElement('div'); main.className = 'app-list-main';
-        const link = document.createElement('a'); link.className = 'app-list-title'; link.href = 'fiche.html?const=' + encodeURIComponent(item.row.Const); link.textContent = item.row.Title || 'Titre inconnu';
-        const sub = document.createElement('span'); sub.className = 'app-list-sub'; sub.textContent = [A.typeLabel(A.typeOf(item.row)), item.row.Year, A.split(item.row.Genres).slice(0,2).join(' · ')].filter(Boolean).join(' · ');
-        main.append(link, sub);
-        const rating = document.createElement('span'); rating.className = 'app-rating'; rating.textContent = A.format(item.rating, 1);
-        row.append(rank, main, rating); return row;
+
+    function releaseYear(row) {
+        const match = String(row && row.Year || '').match(/(?:18|19|20|21)\d{2}/);
+        if (!match) return NaN;
+        const year = Number(match[0]);
+        return Number.isInteger(year) && year >= 1880 && year <= 2100 ? year : NaN;
     }
+
     function draw(id, type, labels, values, options) {
-        if (!window.Chart) return;
+        const canvas = $(id);
+        if (!canvas || !window.Chart) return;
         if (charts[id]) charts[id].destroy();
-        charts[id] = new Chart($(id), {
+        const config = options || {};
+        const scales = config.scales || {
+            x: { grid: { display: false }, ticks: { autoSkip: true, maxTicksLimit: 16, maxRotation: 0 } },
+            y: { beginAtZero: true, ticks: { precision: 0 } }
+        };
+        charts[id] = new Chart(canvas, {
             type,
-            data: { labels, datasets: [{ data: values, backgroundColor: type === 'line' ? 'rgba(198,167,94,.12)' : 'rgba(198,167,94,.7)', borderColor: '#c6a75e', fill: type === 'line', tension: .3, borderRadius: 5, pointRadius: 2, maxBarThickness: 30 }] },
-            options: Object.assign({
-                responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 } } }
-            }, options || {})
-        });
-    }
-    function render() {
-        const type = $('statsType').value, ratedYear = $('statsRatedYear').value;
-        const selected = rows.filter(row => {
-            if (type !== 'all' && !A.matchesType(row, type, metadataById.get(String(row.Const || '')))) return false;
-            if (ratedYear !== 'all') {
-                const date = A.date(row['Date Rated']);
-                if (!date || String(date.getFullYear()) !== ratedYear) return false;
+            data: {
+                labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: type === 'line' ? 'rgba(198,167,94,.14)' : 'rgba(198,167,94,.72)',
+                    borderColor: '#c6a75e',
+                    borderWidth: type === 'line' ? 2 : 1,
+                    borderRadius: type === 'bar' ? 5 : 0,
+                    fill: type === 'line',
+                    tension: .28,
+                    pointRadius: type === 'line' ? 2 : 0,
+                    maxBarThickness: config.maxBarThickness || 22
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { intersect: false, mode: 'index' },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: config.tooltipCallbacks || {} }
+                },
+                scales
             }
-            return true;
         });
-        const ratings = selected.map(row => number(row['Your Rating'])).filter(Number.isFinite);
-        const minutes = selected.map(row => number(row['Runtime (mins)'] || row.Runtime)).filter(value => Number.isFinite(value) && value > 0);
-        const high = ratings.filter(value => value >= 9).length, low = ratings.filter(value => value <= 4).length;
-        $('sCount').textContent = A.format(selected.length);
-        $('sAverage').textContent = A.format(A.average(ratings), 1);
-        $('sMedian').textContent = A.format(A.median(ratings), 1);
-        $('sHigh').textContent = ratings.length ? A.format(high / ratings.length * 100, 1) + '%' : '—';
-        $('sLow').textContent = ratings.length ? A.format(low / ratings.length * 100, 1) + '%' : '—';
-        $('sRuntime').textContent = minutes.length ? runtimeText(minutes.reduce((a,b)=>a+b,0)) : '—';
-        $('statsFilterStatus').textContent = A.format(selected.length) + ' entrée(s) analysée(s), dont ' + A.format(ratings.length) + ' note(s) valide(s).';
-
-        const noteCounts = Array.from({length:10},()=>0);
-        ratings.forEach(value => { if (value >= 1 && value <= 10) noteCounts[Math.round(value)-1]++; });
-        draw('statsRatingChart','bar',['1','2','3','4','5','6','7','8','9','10'],noteCounts);
-        const activity = new Map();
-        selected.forEach(row => { const date=A.date(row['Date Rated']); if(date){const key=String(date.getFullYear());activity.set(key,(activity.get(key)||0)+1);} });
-        const activityEntries=Array.from(activity.entries()).sort((a,b)=>a[0].localeCompare(b[0]));
-        draw('statsActivityChart','line',activityEntries.map(x=>x[0]),activityEntries.map(x=>x[1]));
-
-        const ratingsByYear = new Map();
-        selected.forEach(row => {
-            const date=A.date(row['Date Rated']), rating=number(row['Your Rating']);
-            if(!date||!Number.isFinite(rating))return;
-            const year=String(date.getFullYear());
-            if(!ratingsByYear.has(year))ratingsByYear.set(year,[]);
-            ratingsByYear.get(year).push(rating);
-        });
-        const ratingTrend=Array.from(ratingsByYear.entries())
-            .map(([year,values])=>({year,count:values.length,average:A.average(values)}))
-            .filter(item=>item.count>=10)
-            .sort((a,b)=>a.year.localeCompare(b.year));
-        draw('statsRatingTrendChart','line',ratingTrend.map(x=>x.year),ratingTrend.map(x=>Number(x.average.toFixed(2))),{
-            plugins:{legend:{display:false},tooltip:{callbacks:{label:item=>A.format(item.raw,1)+'/10 · '+A.format(ratingTrend[item.dataIndex].count)+' notes'}}},
-            scales:{x:{grid:{display:false}},y:{min:0,max:10}}
-        });
-        const decades = new Map();
-        selected.forEach(row => {
-            const year=number(row.Year), rating=number(row['Your Rating']);
-            if(!Number.isFinite(year)||!Number.isFinite(rating))return;
-            const decade=Math.floor(year/10)*10;
-            if(!decades.has(decade))decades.set(decade,[]);
-            decades.get(decade).push(rating);
-        });
-        const watched = new Map();
-        selected.forEach(row => {
-            const meta = metadataById.get(String(row.Const)) || {};
-            const date = A.date(meta.watchedDate);
-            if (!date) return;
-            const key = String(date.getFullYear());
-            watched.set(key, (watched.get(key) || 0) + 1);
-        });
-        const watchedEntries = Array.from(watched.entries()).sort((a,b)=>a[0].localeCompare(b[0]));
-        draw('statsWatchedChart','line',watchedEntries.map(x=>x[0]),watchedEntries.map(x=>x[1]));
-        const decadeRows=Array.from(decades.entries()).map(([decade,values])=>({decade,count:values.length,average:A.average(values),median:A.median(values)})).filter(item=>item.count>=3).sort((a,b)=>a.decade-b.decade);
-        draw('statsDecadeChart','bar',decadeRows.map(x=>String(x.decade)),decadeRows.map(x=>Number(x.average.toFixed(2))),{scales:{x:{grid:{display:false}},y:{min:0,max:10}}});
-        const rated=selected.map(row=>({row,rating:number(row['Your Rating'])})).filter(item=>Number.isFinite(item.rating));
-        const best=$('statsBest'),worst=$('statsWorst'); best.replaceChildren(); worst.replaceChildren();
-        rated.slice().sort((a,b)=>b.rating-a.rating).slice(0,7).forEach((item,i)=>best.appendChild(listRow(i+1,item)));
-        rated.slice().sort((a,b)=>a.rating-b.rating).slice(0,7).forEach((item,i)=>worst.appendChild(listRow(i+1,item)));
-        const table=$('decadeTable'); table.replaceChildren();
-        const t=document.createElement('table');t.className='app-table';
-        t.innerHTML='<thead><tr><th>Décennie</th><th>Œuvres notées</th><th>Note moyenne</th><th>Médiane</th></tr></thead>';
-        const body=document.createElement('tbody');
-        decadeRows.slice().sort((a,b)=>b.average-a.average).forEach(item=>{
-            const tr=document.createElement('tr');
-            [item.decade+'s',A.format(item.count),A.format(item.average,2),A.format(item.median,1)].forEach((value,i)=>{const td=document.createElement('td');td.textContent=value;if(i>0)td.className='numeric';tr.appendChild(td);});
-            body.appendChild(tr);
-        });
-        t.appendChild(body);table.appendChild(t);
     }
+
+    function render() {
+        const selectedType = $('statsType').value;
+        const selected = rows.filter(row => selectedType === 'all' ||
+            A.matchesType(row, selectedType, metadataById.get(String(row.Const || ''))));
+        const ratings = selected
+            .map(row => number(row['Your Rating']))
+            .filter(value => Number.isFinite(value) && value >= 1 && value <= 10);
+        const minutes = selected
+            .map(row => number(row['Runtime (mins)'] || row.Runtime))
+            .filter(value => Number.isFinite(value) && value > 0);
+
+        $('sCount').textContent = A.format(selected.length);
+        $('sAverage').textContent = ratings.length ? A.format(A.average(ratings), 1) + '/10' : '—';
+        $('sMedian').textContent = ratings.length ? A.format(A.median(ratings), 1) + '/10' : '—';
+        $('sRuntime').textContent = minutes.length ? runtimeText(minutes.reduce((sum, value) => sum + value, 0)) : '—';
+
+        const yearCounts = new Map();
+        const decadeCounts = new Map();
+        const decadeRatings = new Map();
+        let yearMissing = 0;
+        selected.forEach(row => {
+            const year = releaseYear(row);
+            if (!Number.isFinite(year)) {
+                yearMissing++;
+                return;
+            }
+            const decade = Math.floor(year / 10) * 10;
+            yearCounts.set(year, (yearCounts.get(year) || 0) + 1);
+            decadeCounts.set(decade, (decadeCounts.get(decade) || 0) + 1);
+            const rating = number(row['Your Rating']);
+            if (Number.isFinite(rating) && rating >= 1 && rating <= 10) {
+                if (!decadeRatings.has(decade)) decadeRatings.set(decade, []);
+                decadeRatings.get(decade).push(rating);
+            }
+        });
+
+        const years = Array.from(yearCounts.entries()).sort((a, b) => a[0] - b[0]);
+        draw('statsYearCountChart', 'bar',
+            years.map(([year]) => String(year)),
+            years.map(([, count]) => count),
+            {
+                maxBarThickness: 14,
+                scales: {
+                    x: { grid: { display: false }, ticks: { autoSkip: true, maxTicksLimit: 18, maxRotation: 45, minRotation: 0 } },
+                    y: { beginAtZero: true, ticks: { precision: 0 } }
+                },
+                tooltipCallbacks: { label: item => A.format(item.raw) + ' élément(s)' }
+            }
+        );
+
+        const decades = Array.from(decadeCounts.entries()).sort((a, b) => a[0] - b[0]);
+        draw('statsDecadeCountChart', 'bar',
+            decades.map(([decade]) => 'Années ' + decade),
+            decades.map(([, count]) => count),
+            { tooltipCallbacks: { label: item => A.format(item.raw) + ' élément(s)' } }
+        );
+
+        const noteCounts = Array.from({ length: 10 }, () => 0);
+        ratings.forEach(rating => noteCounts[Math.round(rating) - 1]++);
+        draw('statsRatingChart', 'bar',
+            ['1','2','3','4','5','6','7','8','9','10'],
+            noteCounts,
+            { tooltipCallbacks: { label: item => A.format(item.raw) + ' note(s)' } }
+        );
+
+        const decadeAverages = Array.from(decadeRatings.entries())
+            .map(([decade, values]) => ({ decade, count: values.length, average: A.average(values) }))
+            .filter(item => item.count >= 3)
+            .sort((a, b) => a.decade - b.decade);
+        draw('statsDecadeChart', 'bar',
+            decadeAverages.map(item => 'Années ' + item.decade),
+            decadeAverages.map(item => Number(item.average.toFixed(2))),
+            {
+                scales: {
+                    x: { grid: { display: false }, ticks: { autoSkip: true, maxTicksLimit: 16, maxRotation: 0 } },
+                    y: { min: 0, max: 10, ticks: { stepSize: 2 } }
+                },
+                tooltipCallbacks: {
+                    label: item => A.format(item.raw, 1) + '/10 · ' +
+                        A.format(decadeAverages[item.dataIndex].count) + ' note(s)'
+                }
+            }
+        );
+
+        let status = A.format(selected.length) + ' élément(s) analysé(s), dont ' +
+            A.format(years.reduce((sum, [, count]) => sum + count, 0)) + ' avec une année de sortie exploitable et ' +
+            A.format(ratings.length) + ' note(s) personnelle(s).';
+        if (yearMissing) status += ' Année absente ou invalide : ' + A.format(yearMissing) + '.';
+        if (!window.Chart) status = 'Le moteur de graphiques n’a pas pu être chargé. Vérifie ta connexion puis actualise la page.';
+        $('statsFilterStatus').textContent = status;
+    }
+
     async function init() {
         try {
-            const [data,metadata]=await Promise.all([ImdbDatabase.getDataset(),ImdbDatabase.getAllMetadata()]);
-            if(!data){$('statsFilterStatus').textContent='Importe un export IMDb dans la section Données pour commencer.';return;}
-            rows=data.rows||[];
-            metadataById=new Map((metadata||[]).map(item=>[String(item.id),item]));
-            const years=Array.from(new Set(rows.map(row=>{const d=A.date(row['Date Rated']);return d?String(d.getFullYear()):null;}).filter(Boolean))).sort((a,b)=>b.localeCompare(a));
-            years.forEach(year=>{const option=document.createElement('option');option.value=year;option.textContent=year;$('statsRatedYear').appendChild(option);});
-            $('statsType').addEventListener('change',render);$('statsRatedYear').addEventListener('change',render);
-            $('statsReset').addEventListener('click',()=>{$('statsType').value='all';$('statsRatedYear').value='all';render();});
+            const [data, metadata] = await Promise.all([
+                ImdbDatabase.getDataset(),
+                ImdbDatabase.getAllMetadata()
+            ]);
+            if (!data || !Array.isArray(data.rows) || !data.rows.length) {
+                $('statsFilterStatus').textContent = 'Importe un export IMDb dans la section Données pour commencer.';
+                return;
+            }
+            rows = data.rows.filter(row => row && row.Title);
+            metadataById = new Map((metadata || []).map(item => [String(item.id), item]));
+            $('statsType').addEventListener('change', render);
+            $('statsReset').addEventListener('click', () => {
+                $('statsType').value = 'all';
+                render();
+            });
             render();
-        } catch(error) {$('statsFilterStatus').textContent='Erreur de chargement : '+error.message;}
+        } catch (error) {
+            $('statsFilterStatus').textContent = 'Erreur de chargement : ' + (error.message || String(error));
+        }
     }
-    document.addEventListener('DOMContentLoaded',init);
+
+    document.addEventListener('DOMContentLoaded', init);
 })();
