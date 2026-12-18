@@ -11,6 +11,7 @@
     let ratingChart = null;
     let activityChart = null;
     let genreChart = null;
+    let metadataById = new Map();
 
     function number(value) {
         if (value === null || value === undefined || value === '') return NaN;
@@ -63,6 +64,16 @@
     function makeListRow(rank, title, subtitle, rating, constId) {
         const row = document.createElement('div');
         row.className = 'app-list-row';
+        const metadata = metadataById.get(String(constId || '')) || {};
+        const posterPath = metadata.tmdb && metadata.tmdb.posterPath;
+        if (posterPath) {
+            const poster = document.createElement('img');
+            poster.className = 'app-poster';
+            poster.src = 'https://image.tmdb.org/t/p/w185' + posterPath;
+            poster.alt = 'Affiche de ' + (title || 'cette œuvre');
+            poster.loading = 'lazy';
+            row.appendChild(poster);
+        }
         const rankEl = document.createElement('span');
         rankEl.className = 'app-list-rank';
         rankEl.textContent = String(rank).padStart(2, '0');
@@ -270,6 +281,28 @@
         });
     }
 
+
+    function renderFavorites() {
+        const host = document.getElementById('favoritesList');
+        if (!host) return;
+        host.replaceChildren();
+        const favoriteRows = allRows
+            .filter(row => Boolean((metadataById.get(String(row.Const)) || {}).favorite))
+            .sort((a, b) => number(b['Your Rating']) - number(a['Your Rating']));
+        const count = document.getElementById('favoritesCount');
+        if (count) count.textContent = fmt.format(favoriteRows.length) + ' favori(s)';
+        favoriteRows.slice(0, 7).forEach((row, index) => {
+            const node = makeListRow(index + 1, row.Title, [labelType(typeOf(row)), row.Year, (metadataById.get(String(row.Const)) || {}).comment].filter(Boolean).join(' · ').slice(0, 110), number(row['Your Rating']), row.Const);
+            host.appendChild(node);
+        });
+        if (!favoriteRows.length) {
+            const empty = document.createElement('div');
+            empty.className = 'app-empty';
+            empty.textContent = 'Tu n’as pas encore ajouté de favori. Ouvre la fiche d’une œuvre pour l’ajouter à ta sélection.';
+            host.appendChild(empty);
+        }
+    }
+
     function renderInsights() {
         const host = document.getElementById('insightsList');
         host.replaceChildren();
@@ -345,6 +378,7 @@
         renderGenreChart();
         renderTopTitles();
         renderGenreList();
+        renderFavorites();
         renderInsights();
         const count = document.getElementById('dashboardResultCount');
         if (count) safeText(count, fmt.format(filteredRows.length) + ' éléments dans cette vue');
@@ -383,6 +417,8 @@
                 return;
             }
             allRows = dataset.rows.filter(row => row && row.Const && row.Title);
+            const savedMetadata = await ImdbDatabase.getAllMetadata();
+            metadataById = new Map((savedMetadata || []).map(item => [String(item.id), item]));
             main.hidden = false;
             emptyState.hidden = true;
             document.getElementById('dashboardIntroCount').textContent = fmt.format(allRows.length) + ' éléments dans ta bibliothèque';
