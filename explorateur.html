@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explorateur — MonIMDB</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+    <div id="navbar"></div>
+    <script src="database.js?v=4"></script>
+    <script src="navbar.js?v=2"></script>
+    <main class="app-page">
+        <header class="app-heading-row">
+            <div class="app-heading"><div class="app-eyebrow">Laboratoire personnel</div><h1>Explorateur.</h1><p>Pars de ta bibliothèque complète, filtre tes données et construis des vues personnalisées. Tes tableaux et graphiques enregistrés restent disponibles ici.</p></div>
+            <div class="app-heading-actions"><a class="app-button primary" href="Nouveau.html">＋ Créer un visuel</a><a class="app-button" href="donnees.html">Gérer les données</a></div>
+        </header>
+        <section class="app-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+            <a class="app-card app-section-card" href="Nouveau.html"><span class="app-section-icon">▤</span><strong>Créer un tableau</strong><p>Choisis les colonnes à afficher, organise tes filtres, trie tes résultats et enregistre ton espace de travail.</p><span class="app-text-link">Créer un tableau →</span></a>
+            <a class="app-card app-section-card" href="Nouveau.html"><span class="app-section-icon">▥</span><strong>Créer un graphique</strong><p>Construis une visualisation à partir de tes champs IMDb et personnalise les dimensions et les mesures.</p><span class="app-text-link">Créer un graphique →</span></a>
+        </section>
+        <section style="margin-top:30px;">
+            <div class="app-card-heading"><div><div class="app-eyebrow">Bibliothèque de vues</div><h2 style="margin:0;color:#eadcb9;">Mes visuels enregistrés</h2><p>Ces configurations sont conservées dans le navigateur et ne sont pas supprimées lors d'un nouvel import.</p></div><span id="visualCount" class="app-card-kicker">—</span></div>
+            <div id="savedVisuals" class="app-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));"></div>
+        </section>
+        <section class="app-card app-card-pad" style="margin-top:22px;">
+            <div class="app-card-heading"><div><h2>Une analyse plus rapide</h2><p>Accès aux espaces d'analyse intégrés.</p></div></div>
+            <div class="app-filterbar">
+                <a class="app-button" href="statistiques.html">Statistiques détaillées</a>
+                <a class="app-button" href="profil.html">Profil de goûts</a>
+                <a class="app-button" href="series.html">Laboratoire des séries</a>
+            </div>
+        </section>
+    </main>
+    <footer class="app-footer">MonIMDB · Explorateur de données et de visualisations personnalisées.</footer>
+    <script>
+    (function () {
+        function loadVisuals() {
+            let visuals = [];
+            try { visuals = JSON.parse(localStorage.getItem('myVisuals') || '[]'); } catch (error) {}
+            if (!Array.isArray(visuals)) visuals = [];
+            const host = document.getElementById('savedVisuals');
+            host.replaceChildren();
+            document.getElementById('visualCount').textContent = visuals.length + ' VISUEL(S)';
+            if (!visuals.length) {
+                const empty = document.createElement('div');
+                empty.className = 'app-empty';
+                empty.style.gridColumn = '1 / -1';
+                empty.innerHTML = '<strong>Aucun visuel enregistré pour le moment.</strong> Crée ton premier tableau ou graphique pour conserver une analyse personnalisée.';
+                host.appendChild(empty);
+                return;
+            }
+            visuals.forEach(function (visual, index) {
+                const card = document.createElement('article');
+                card.className = 'app-card app-card-pad';
+                const top = document.createElement('div');
+                top.className = 'app-card-heading';
+                const kind = document.createElement('span');
+                kind.className = 'app-card-kicker';
+                kind.textContent = visual.type === 'bar' ? 'GRAPHIQUE' : 'TABLEAU';
+                const deleteButton = document.createElement('button');
+                deleteButton.className = 'app-icon-button';
+                deleteButton.type = 'button';
+                deleteButton.textContent = '×';
+                deleteButton.title = 'Supprimer ce visuel';
+                deleteButton.addEventListener('click', function () {
+                    if (!window.confirm('Supprimer ce visuel enregistré ?')) return;
+                    const current = JSON.parse(localStorage.getItem('myVisuals') || '[]');
+                    current.splice(index, 1);
+                    localStorage.setItem('myVisuals', JSON.stringify(current));
+                    loadVisuals();
+                    if (window.createNavbar) window.createNavbar();
+                });
+                top.append(kind, deleteButton);
+                const title = document.createElement('h3');
+                title.style.cssText = 'margin:8px 0;color:#eadcb9;font-size:1.04rem;';
+                title.textContent = visual.name || 'Visuel sans nom';
+                const description = document.createElement('p');
+                description.style.cssText = 'margin:0 0 17px;color:#8c877c;font-size:.77rem;line-height:1.5;';
+                description.textContent = visual.type === 'bar' ? 'Visualisation personnalisée à partir de ta bibliothèque.' : 'Tableau filtrable avec colonnes et critères personnalisés.';
+                const open = document.createElement('a');
+                open.className = 'app-button';
+                open.href = visual.type === 'bar' ? 'graphique.html?id=' + index : 'Tableau.html?id=' + index;
+                open.textContent = 'Ouvrir ce visuel →';
+                card.append(top, title, description, open);
+                host.appendChild(card);
+            });
+        }
+        loadVisuals();
+        ImdbDatabase.getDataset().then(function (dataset) {
+            if (!dataset) return;
+            const note = document.createElement('p');
+            note.className = 'app-status';
+            note.textContent = new Intl.NumberFormat('fr-FR').format(dataset.rowCount || dataset.rows.length) + ' titres sont disponibles dans ton explorateur.';
+            document.querySelector('main').appendChild(note);
+        }).catch(console.error);
+    })();
+    </script>
+</body>
+</html>
