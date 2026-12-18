@@ -31,6 +31,7 @@ async function init(){
   const url=record.URL||('https://www.imdb.com/title/'+encodeURIComponent(constId)+'/');
   $('imdbLink').href=url;
   const metadata=await ImdbDatabase.getMetadata(constId)||{};
+  renderTmdbDetails(metadata.tmdb||null);
   $('watchedDate').value=metadata.watchedDate||'';
   $('rewatchCount').value=Number.isFinite(Number(metadata.rewatchCount))?metadata.rewatchCount:0;
   $('seriesTitle').value=metadata.seriesTitle||'';
@@ -45,6 +46,35 @@ async function init(){
   $('deletePersonalData').addEventListener('click',remove);
  }catch(error){$('recordError').hidden=false;$('recordError').textContent='Erreur lors du chargement de cette fiche : '+error.message;}
 }
+
+function renderTmdbDetails(tmdb){
+ if(!tmdb||tmdb.status!=='enriched')return;
+ const panel=$('tmdbRecordPanel');panel.hidden=false;
+ const poster=$('recordPoster');
+ if(tmdb.posterPath){
+  poster.src='https://image.tmdb.org/t/p/w342'+tmdb.posterPath;
+  poster.alt='Affiche de '+(tmdb.title||record.Title);
+  poster.style.display='block';
+  poster.onerror=()=>{poster.style.display='none';};
+ }
+ $('recordOverview').textContent=tmdb.overview||'Aucun synopsis disponible pour cette fiche.';
+ const details=[];
+ if(tmdb.releaseDate)details.push('Date de sortie : '+tmdb.releaseDate);
+ if(tmdb.directors&&tmdb.directors.length)details.push('Réalisation : '+tmdb.directors.join(', '));
+ if(tmdb.creators&&tmdb.creators.length)details.push('Création : '+tmdb.creators.join(', '));
+ if(tmdb.countries&&tmdb.countries.length)details.push('Pays : '+tmdb.countries.join(', '));
+ if(tmdb.languages&&tmdb.languages.length)details.push('Langues : '+tmdb.languages.join(', '));
+ if(tmdb.cast&&tmdb.cast.length)details.push('Distribution : '+tmdb.cast.slice(0,8).map(person=>person.name).filter(Boolean).join(', '));
+ if(tmdb.numberOfSeasons)details.push('Saisons : '+tmdb.numberOfSeasons);
+ if(tmdb.numberOfEpisodes)details.push('Épisodes : '+tmdb.numberOfEpisodes);
+ const list=$('recordTmdbDetails');list.replaceChildren();
+ details.forEach(value=>{const line=document.createElement('div');line.textContent=value;list.appendChild(line);});
+ if(tmdb.tmdbId){
+  $('recordTmdbLink').href='https://www.themoviedb.org/'+(tmdb.mediaType==='movie'?'movie': 'tv')+'/'+tmdb.tmdbId;
+  $('recordTmdbLink').hidden=false;
+ }
+}
+
 function updateFavoriteLabel(){$('favoriteLabel').textContent=$('isFavorite').checked?'★ FAVORI':'NON FAVORI';$('favoriteLabel').style.color=$('isFavorite').checked?'#e2ca91':'#827b6d';}
 async function save(){
  const metadata={
