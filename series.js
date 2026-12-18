@@ -57,7 +57,7 @@ function render(){
  const seriesStats=Array.from(groups.entries()).map(([name,items])=>{
   const scores=items.map(row=>A.number(row['Your Rating'])).filter(Number.isFinite);
   return {name,count:scores.length,average:A.average(scores),median:A.median(scores),items};
- }).filter(x=>x.count>=2).sort((a,b)=>b.average-a.average);
+ }).filter(x=>x.count>=3).sort((a,b)=>b.average-a.average);
  if(chart)chart.destroy();
  if(window.Chart){
   const shown=seriesStats.slice(0,12).reverse();
@@ -92,7 +92,7 @@ function render(){
   const scores=item.items.map(row=>A.number(row['Your Rating'])).filter(Number.isFinite);
   const best=item.items.map(row=>({row,rating:A.number(row['Your Rating'])})).filter(x=>Number.isFinite(x.rating)).sort((a,b)=>b.rating-a.rating)[0];
   return {name:item.name,season:item.season,count:scores.length,average:A.average(scores),median:A.median(scores),best};
- }).sort((a,b)=>a.name.localeCompare(b.name,'fr')||a.season-b.season);
+ }).filter(item=>item.count>=3).sort((a,b)=>a.name.localeCompare(b.name,'fr')||a.season-b.season);
  const seasonHost=$('seasonTable');seasonHost.replaceChildren();
  const seasonTable=document.createElement('table');seasonTable.className='app-table';
  seasonTable.innerHTML='<thead><tr><th>Série</th><th>Saison</th><th>Épisodes notés</th><th>Moyenne</th><th>Médiane</th><th>Meilleur épisode</th></tr></thead>';
