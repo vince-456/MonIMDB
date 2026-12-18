@@ -1,9 +1,9 @@
 (function(){
 'use strict';
 const A=window.MonIMDBAnalytics,$=id=>document.getElementById(id);
-let episodes=[],metadata=[],chart=null,groups=new Map();
+let episodes=[],metadataById=new Map(),chart=null,groups=new Map();
 function getEpisodeMeta(row){
- return metadata.find(item=>String(item.id)===String(row.Const))||{};
+ return metadataById.get(String(row.Const))||{};
 }
 function seasonNumber(row){
  const meta=getEpisodeMeta(row);
@@ -27,7 +27,7 @@ function makeEpisodeRow(row,index){
  main.append(link,sub);const score=document.createElement('span');score.className='app-rating';score.textContent=A.format(A.number(row['Your Rating']),1);el.append(rank,main,score);return el;
 }
 function buildGroups(){
- const byId=new Map(metadata.map(item=>[String(item.id),item]));
+ const byId=metadataById;
  groups=new Map();
  let linked=0;
  episodes.forEach(row=>{
@@ -163,7 +163,7 @@ async function init(){
  try{
   const [dataset,meta]=await Promise.all([ImdbDatabase.getDataset(),ImdbDatabase.getAllMetadata()]);
   if(!dataset){$('seriesStatus').textContent='Importe ton export IMDb pour analyser tes séries.';return;}
-  episodes=(dataset.rows||[]).filter(row=>A.typeOf(row)==='episode');metadata=meta||[];
+  episodes=(dataset.rows||[]).filter(row=>A.typeOf(row)==='episode');metadataById=new Map((meta||[]).map(item=>[String(item.id),item]));
   buildGroups();$('seriesFilter').addEventListener('change',render);render();
  }catch(error){$('seriesStatus').textContent='Erreur de chargement : '+error.message;}
 }
