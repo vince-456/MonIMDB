@@ -61,6 +61,16 @@ function update(){
  $('profileStatus').textContent=A.format(selected.length)+' élément(s) sélectionné(s) · '+A.format(rated.length)+' notes exploitables · '+A.format(comparisons.length)+' comparaisons avec IMDb.';
  drawGenre(genres);drawScatter(selected);
  table('genreTable',['Genre','Nombre de notes','Moyenne','Médiane'],genres.map(x=>[x.name,A.format(x.count),A.format(x.average,2),A.format(x.median,1)]));
+ document.querySelectorAll('#genreTable tbody tr').forEach(tr=>{
+  tr.style.cursor='pointer';
+  tr.title='Cliquer pour filtrer sur ce genre';
+  tr.addEventListener('click',()=>{
+   const name=tr.cells[0]&&tr.cells[0].textContent;
+   if(name&&Array.from($('profileGenre').options).some(option=>option.value===name)){
+    $('profileGenre').value=name;update();
+   }
+  });
+ });
  table('directorTable',['Réalisateur','Œuvres notées','Moyenne','Médiane'],directors.slice(0,18).map(x=>[x.name,A.format(x.count),A.format(x.average,2),A.format(x.median,1)]));
  table('actorTable',['Acteur / actrice','Œuvres liées','Note moyenne'],aggregate(selected,'Actors').slice(0,15).map(x=>[x.name,A.format(x.count),A.format(x.average,2)]));
  table('countryTable',['Pays','Œuvres liées','Note moyenne'],aggregate(selected,'Countries').slice(0,15).map(x=>[x.name,A.format(x.count),A.format(x.average,2)]));
