@@ -275,6 +275,25 @@
 
 
 
+
+
+    function replaceAllMetadata(records) {
+        return openDatabase().then(function (database) {
+            return new Promise(function (resolve, reject) {
+                const transaction = database.transaction(METADATA_STORE, 'readwrite');
+                const store = transaction.objectStore(METADATA_STORE);
+                store.clear();
+                (Array.isArray(records) ? records : []).forEach(function (record) {
+                    if (!record || !record.id) return;
+                    store.put(Object.assign({}, record, { id: String(record.id) }));
+                });
+                transaction.oncomplete = function () { resolve(true); };
+                transaction.onerror = function () { reject(transaction.error || new Error("Impossible de restaurer les informations personnelles.")); };
+                transaction.onabort = function () { reject(transaction.error || new Error("La restauration des informations personnelles a été annulée.")); };
+            });
+        });
+    }
+
     function getSetting(id) {
         return openDatabase().then(function (database) {
             return new Promise(function (resolve, reject) {
@@ -322,6 +341,7 @@
         getMetadata: getMetadata,
         saveMetadata: saveMetadata,
         deleteMetadata: deleteMetadata,
+        replaceAllMetadata: replaceAllMetadata,
         getSetting: getSetting,
         saveSetting: saveSetting,
         deleteSetting: deleteSetting
