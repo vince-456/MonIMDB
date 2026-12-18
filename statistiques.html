@@ -7,13 +7,13 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-    <div id="navbar"></div><script src="database.js?v=4"></script><script src="navbar.js?v=5"></script><script src="analytics.js?v=1"></script>
+    <div id="navbar"></div><script src="database.js?v=4"></script><script src="navbar.js?v=5"></script><script src="analytics.js?v=2"></script>
     <main class="app-page">
         <header class="app-heading-row"><div class="app-heading"><div class="app-eyebrow">Mes chiffres, sans approximation</div><h1>Statistiques.</h1><p>Une lecture détaillée de ton activité, de la distribution de tes notes et de tes préférences par période de sortie. Les dates de notation et les années de sortie sont analysées séparément.</p></div><div class="app-heading-actions"><a class="app-button" href="index.html">← Tableau de bord</a></div></header>
         <section class="app-card app-card-pad">
             <div class="app-card-heading"><div><h2>Configurer l'analyse</h2><p>Les filtres sont appliqués à tous les indicateurs de cette page.</p></div><button id="statsReset" class="app-button ghost">Réinitialiser</button></div>
             <div class="app-form-grid">
-                <div class="app-field"><label for="statsType">Type de contenu</label><select class="app-select" id="statsType"><option value="all">Tous les contenus</option><option value="film">Films</option><option value="episode">Épisodes</option><option value="series">Séries</option><option value="mini">Mini-séries</option><option value="other">Autres</option></select></div>
+                <div class="app-field"><label for="statsType">Type de contenu</label><select class="app-select" id="statsType"><option value="all">Tous les contenus</option><option value="film">Films</option><option value="telefilm">Téléfilms</option><option value="episode">Épisodes</option><option value="series">Séries</option><option value="mini">Mini-séries</option><option value="other">Autres</option></select></div>
                 <div class="app-field"><label for="statsRatedYear">Année de notation</label><select class="app-select" id="statsRatedYear"><option value="all">Toutes les années</option></select></div>
             </div>
             <p id="statsFilterStatus" class="app-status"></p>
@@ -49,5 +49,5 @@
         <section class="app-card app-card-pad" style="margin-top:16px;"><div class="app-card-heading"><div><h2>Bilan par décennie</h2><p>Les groupes contenant moins de trois notes ne sont pas classés.</p></div></div><div id="decadeTable" class="app-table-wrap"></div></section>
     </main>
     <footer class="app-footer">MonIMDB · Les statistiques temporelles utilisent Date Rated pour l'activité et Year pour l'année de sortie.</footer>
-    <script src="statistiques.js?v=3"></script>
+    <script src="statistiques.js?v=4"></script>
 </body></html>
