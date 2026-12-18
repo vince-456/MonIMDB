@@ -32,18 +32,6 @@ async function init(){
   $('imdbLink').href=url;
   const metadata=await ImdbDatabase.getMetadata(constId)||{};
   renderTmdbDetails(metadata.tmdb||null);
-  $('watchedDate').value=metadata.watchedDate||'';
-  $('rewatchCount').value=Number.isFinite(Number(metadata.rewatchCount))?metadata.rewatchCount:0;
-  $('seriesTitle').value=metadata.seriesTitle||'';
-  $('seasonNumber').value=metadata.seasonNumber!=null?metadata.seasonNumber:(metadata.tmdb&&metadata.tmdb.seasonNumber!=null?metadata.tmdb.seasonNumber:'');
-  $('episodeNumber').value=metadata.episodeNumber!=null?metadata.episodeNumber:(metadata.tmdb&&metadata.tmdb.episodeNumber!=null?metadata.tmdb.episodeNumber:'');
-  $('personalTags').value=Array.isArray(metadata.tags)?metadata.tags.join(', '):'';
-  $('personalComment').value=metadata.comment||'';
-  $('isFavorite').checked=Boolean(metadata.favorite);
-  updateFavoriteLabel();
-  $('isFavorite').addEventListener('change',updateFavoriteLabel);
-  $('savePersonalData').addEventListener('click',save);
-  $('deletePersonalData').addEventListener('click',remove);
  }catch(error){$('recordError').hidden=false;$('recordError').textContent='Erreur lors du chargement de cette fiche : '+error.message;}
 }
 
@@ -75,34 +63,5 @@ function renderTmdbDetails(tmdb){
  }
 }
 
-function updateFavoriteLabel(){$('favoriteLabel').textContent=$('isFavorite').checked?'★ FAVORI':'NON FAVORI';$('favoriteLabel').style.color=$('isFavorite').checked?'#e2ca91':'#827b6d';}
-async function save(){
- const metadata={
-  watchedDate:$('watchedDate').value,
-  rewatchCount:Math.max(0,Math.min(999,Math.floor(Number($('rewatchCount').value)||0))),
-  seriesTitle:$('seriesTitle').value.trim(),
-  seasonNumber:$('seasonNumber').value===''?null:Math.max(0,Math.floor(Number($('seasonNumber').value)||0)),
-  episodeNumber:$('episodeNumber').value===''?null:Math.max(0,Math.floor(Number($('episodeNumber').value)||0)),
-  tags:$('personalTags').value.split(',').map(value=>value.trim()).filter(Boolean),
-  comment:$('personalComment').value.trim(),
-  favorite:$('isFavorite').checked
- };
- try{await ImdbDatabase.saveMetadata(constId,metadata);status('Informations personnelles enregistrées. Elles seront conservées lors des prochains imports IMDb.','success');}
- catch(error){status('Enregistrement impossible : '+error.message,'error');}
-}
-async function remove(){
- if(!window.confirm('Effacer les annotations personnelles de cette œuvre ? Les données IMDb ne seront pas modifiées.'))return;
- try{
-  await ImdbDatabase.saveMetadata(constId,{
-   watchedDate:'',rewatchCount:0,seriesTitle:'',seasonNumber:null,episodeNumber:null,
-   tags:[],comment:'',favorite:false
-  });
-  $('watchedDate').value='';$('rewatchCount').value=0;$('seriesTitle').value='';
-  $('seasonNumber').value='';$('episodeNumber').value='';$('personalTags').value='';
-  $('personalComment').value='';$('isFavorite').checked=false;updateFavoriteLabel();
-  status('Annotations personnelles effacées. Les données enrichies du catalogue ont été conservées.','success');
- }
- catch(error){status('Suppression impossible : '+error.message,'error');}
-}
 document.addEventListener('DOMContentLoaded',init);
 })();
