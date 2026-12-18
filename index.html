@@ -13,6 +13,7 @@
     <div id="navbar"></div>
     <script src="database.js?v=4"></script>
     <script src="navbar.js?v=5"></script>
+    <script src="analytics.js?v=2"></script>
 
     <main class="app-page">
         <section class="app-heading-row">
@@ -47,6 +48,7 @@
                 <div class="app-filterbar" style="margin-top:0;">
                     <button class="app-filter-chip" data-type-filter="all" aria-pressed="true">Tout</button>
                     <button class="app-filter-chip" data-type-filter="film" aria-pressed="false">Films</button>
+                    <button class="app-filter-chip" data-type-filter="telefilm" aria-pressed="false">Téléfilms</button>
                     <button class="app-filter-chip" data-type-filter="episode" aria-pressed="false">Épisodes</button>
                     <button class="app-filter-chip" data-type-filter="series" aria-pressed="false">Séries</button>
                     <button class="app-filter-chip" data-type-filter="mini" aria-pressed="false">Mini-séries</button>
@@ -61,7 +63,7 @@
 
             <div class="app-grid stats">
                 <div class="app-card app-stat-card"><span class="app-stat-label">Éléments notés</span><strong id="statTotal" class="app-stat-value">—</strong><span id="statsScope" class="app-stat-note">Toute la bibliothèque</span></div>
-                <div class="app-card app-stat-card"><span class="app-stat-label">Films</span><strong id="statFilms" class="app-stat-value">—</strong><span class="app-stat-note">Films et téléfilms</span></div>
+                <div class="app-card app-stat-card"><span class="app-stat-label">Films et téléfilms</span><strong id="statFilms" class="app-stat-value">—</strong><span class="app-stat-note">Films de cinéma et téléfilms</span></div>
                 <div class="app-card app-stat-card"><span class="app-stat-label">Épisodes</span><strong id="statEpisodes" class="app-stat-value">—</strong><span class="app-stat-note">Entrées de type épisode</span></div>
                 <div class="app-card app-stat-card"><span class="app-stat-label">Note moyenne</span><strong id="statAverage" class="app-stat-value">—</strong><span class="app-stat-note">Moyenne de tes notes</span></div>
                 <div class="app-card app-stat-card"><span class="app-stat-label">Médiane</span><strong id="statMedian" class="app-stat-value">—</strong><span class="app-stat-note">Valeur centrale</span></div>
@@ -120,6 +122,6 @@
         </div>
     </main>
     <footer class="app-footer">MonIMDB · Tes données restent dans ce navigateur · Les statistiques sont calculées à partir de ton export IMDb.</footer>
-    <script src="dashboard.js?v=4"></script>
+    <script src="dashboard.js?v=5"></script>
 </body>
 </html>
