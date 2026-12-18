@@ -92,7 +92,16 @@ async function save(){
 }
 async function remove(){
  if(!window.confirm('Effacer les annotations personnelles de cette œuvre ? Les données IMDb ne seront pas modifiées.'))return;
- try{await ImdbDatabase.deleteMetadata(constId);$('watchedDate').value='';$('rewatchCount').value=0;$('seriesTitle').value='';$('seasonNumber').value='';$('episodeNumber').value='';$('personalTags').value='';$('personalComment').value='';$('isFavorite').checked=false;updateFavoriteLabel();status('Annotations personnelles effacées.','success');}
+ try{
+  await ImdbDatabase.saveMetadata(constId,{
+   watchedDate:'',rewatchCount:0,seriesTitle:'',seasonNumber:null,episodeNumber:null,
+   tags:[],comment:'',favorite:false
+  });
+  $('watchedDate').value='';$('rewatchCount').value=0;$('seriesTitle').value='';
+  $('seasonNumber').value='';$('episodeNumber').value='';$('personalTags').value='';
+  $('personalComment').value='';$('isFavorite').checked=false;updateFavoriteLabel();
+  status('Annotations personnelles effacées. Les données enrichies du catalogue ont été conservées.','success');
+ }
  catch(error){status('Suppression impossible : '+error.message,'error');}
 }
 document.addEventListener('DOMContentLoaded',init);
