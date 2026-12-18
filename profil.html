@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profil de goûts — MonIMDB</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="app.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div id="navbar"></div><script src="database.js?v=4"></script><script src="navbar.js?v=2"></script><script src="analytics.js?v=1"></script>
+<main class="app-page">
+<header class="app-heading-row"><div class="app-heading"><div class="app-eyebrow">Ce que tes notes racontent</div><h1>Profil de goûts.</h1><p>Découvre les genres et réalisateurs que tu apprécies, observe tes divergences avec la note IMDb et croise tes préférences par type de contenu et période.</p></div><div class="app-heading-actions"><a class="app-button" href="index.html">← Tableau de bord</a></div></header>
+<section class="app-card app-card-pad">
+<div class="app-card-heading"><div><h2>Explorer tes préférences</h2><p>Chaque filtre met à jour les classements et les comparaisons.</p></div><button id="profileReset" class="app-button ghost">Réinitialiser</button></div>
+<div class="app-form-grid">
+<div class="app-field"><label for="profileType">Type</label><select id="profileType" class="app-select"><option value="all">Tous les contenus</option><option value="film">Films</option><option value="episode">Épisodes</option><option value="series">Séries</option><option value="mini">Mini-séries</option><option value="other">Autres</option></select></div>
+<div class="app-field"><label for="profileGenre">Genre</label><select id="profileGenre" class="app-select"><option value="all">Tous les genres</option></select></div>
+<div class="app-field"><label for="profileDecade">Décennie de sortie</label><select id="profileDecade" class="app-select"><option value="all">Toutes les décennies</option></select></div>
+<div class="app-field"><label for="profileDirector">Réalisateur</label><select id="profileDirector" class="app-select"><option value="all">Tous les réalisateurs</option></select></div>
+</div>
+<p id="profileStatus" class="app-status"></p>
+</section>
+<div class="app-grid stats">
+<div class="app-card app-stat-card"><span class="app-stat-label">Note moyenne personnelle</span><strong id="pAverage" class="app-stat-value">—</strong><span class="app-stat-note">Dans la sélection</span></div>
+<div class="app-card app-stat-card"><span class="app-stat-label">Écart avec IMDb</span><strong id="pDifference" class="app-stat-value">—</strong><span class="app-stat-note">Ta note moins la note IMDb</span></div>
+<div class="app-card app-stat-card"><span class="app-stat-label">Genre le mieux noté</span><strong id="pTopGenre" class="app-stat-value" style="font-size:1.35rem;">—</strong><span class="app-stat-note">Au moins trois notes</span></div>
+<div class="app-card app-stat-card"><span class="app-stat-label">Réalisateur favori</span><strong id="pTopDirector" class="app-stat-value" style="font-size:1.35rem;">—</strong><span class="app-stat-note">Au moins trois titres crédités</span></div>
+</div>
+<div class="app-dashboard-grid">
+<section class="app-card app-chart-card"><div class="app-card-heading"><div><h2>Genres et appréciation</h2><p>Classement des genres de cette sélection. Clique sur un genre dans le tableau pour l'isoler.</p></div></div><div class="app-chart-wrap"><canvas id="profileGenreChart"></canvas></div></section>
+<section class="app-card app-chart-card"><div class="app-card-heading"><div><h2>Toi face à IMDb</h2><p>Chaque point représente une entrée ayant les deux notes.</p></div></div><div class="app-chart-wrap"><canvas id="profileScatter"></canvas></div></section>
+</div>
+<div class="app-dashboard-grid" style="margin-top:16px;">
+<section class="app-card app-card-pad"><div class="app-card-heading"><div><h2>Réalisateurs les mieux notés</h2><p>Classement limité aux réalisateurs avec plusieurs œuvres notées.</p></div></div><div id="directorTable" class="app-table-wrap"></div></section>
+<section class="app-card app-card-pad"><div class="app-card-heading"><div><h2>Les plus grandes divergences</h2><p>Écart positif : tu notes plus haut. Écart négatif : tu notes plus bas qu'IMDb.</p></div></div><div id="divergenceList" class="app-list"></div></section>
+</div>
+<section class="app-card app-card-pad" style="margin-top:16px;">
+<div class="app-card-heading"><div><h2>Classement par genre</h2><p>Les moyennes ne sont affichées qu'à partir de trois notes personnelles exploitables.</p></div></div><div id="genreTable" class="app-table-wrap"></div>
+</section>
+<section class="app-callout" style="margin-top:18px;"><strong>Interprétation :</strong> la note IMDb publiée est une moyenne pondérée. L'écart affiché décrit une divergence avec le score publié, pas une comparaison avec la moyenne brute de tous les utilisateurs. Les acteurs, pays et langues ne figurent pas dans l'export Ratings standard ; ils nécessiteront un enrichissement de catalogue ultérieur.</section>
+</main><footer class="app-footer">MonIMDB · Profil calculé à partir de tes notes personnelles et des champs disponibles dans ton export.</footer>
+<script src="profil.js?v=1"></script>
+</body></html>
