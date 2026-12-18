@@ -8,13 +8,14 @@
     <title>Données - MonIMDB</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="app.css">
+    <link rel="stylesheet" href="app.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
 </head>
 
 <body>
     <div id="navbar"></div>
-    <script src="database.js?v=3"></script>
-    <script src="navbar.js"></script>
+    <script src="database.js?v=4"></script>
+    <script src="navbar.js?v=2"></script>
 
     <main class="data-page">
         <header class="data-intro">
@@ -70,6 +71,18 @@
                 <button id="restoreBackupButton" type="button" class="data-secondary-button" hidden>RESTAURER L’IMPORT PRÉCÉDENT</button>
             </div>
 
+            <div class="app-card app-card-pad" style="margin-top:22px;">
+                <div class="app-card-heading">
+                    <div><h2>Sauvegarde complète</h2><p>Conserve aussi tes favoris, commentaires, tags et visuels personnalisés.</p></div>
+                </div>
+                <div class="data-continue-actions" style="margin-top:0;">
+                    <button id="exportBackupButton" type="button" class="data-primary-button">EXPORTER UNE SAUVEGARDE</button>
+                    <input id="backupFileInput" type="file" accept=".json,application/json" hidden>
+                    <button id="importBackupButton" type="button" class="data-secondary-button">RESTAURER UNE SAUVEGARDE JSON</button>
+                </div>
+                <p class="app-status">La sauvegarde JSON est un fichier complet à conserver sur ton ordinateur. Elle n'est pas envoyée sur un serveur.</p>
+            </div>
+
             <div class="data-privacy-note">
                 <span aria-hidden="true">🔒</span>
                 <p><strong>Stockage privé sur cet appareil.</strong> Le fichier CSV n’est pas envoyé sur un serveur : les données sont conservées dans le stockage local de ton navigateur.</p>
@@ -81,7 +94,7 @@
         </footer>
     </main>
 
-    <script src="import.js?v=3"></script>
+    <script src="import.js?v=4"></script>
 </body>
 
 </html>
