@@ -14,6 +14,7 @@
     --app-red: #df8c84;
     --app-shadow: 0 18px 55px rgba(0,0,0,.26);
 }
+[hidden] { display: none !important; }
 body {
     background:
         radial-gradient(ellipse at 50% -18%, rgba(198,167,94,.10), transparent 38%),
