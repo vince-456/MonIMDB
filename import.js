@@ -42,6 +42,12 @@
                 datasetCount.textContent = new Intl.NumberFormat('fr-FR').format(dataset.rowCount || dataset.rows.length) + ' titres enregistrés';
                 datasetFileName.textContent = dataset.fileName || 'Fichier IMDb';
                 datasetImportedAt.textContent = 'Importé le ' + formatDate(dataset.importedAt);
+                // A stale redirect parameter must not display an error after the
+                // local database has loaded successfully.
+                const successMessage = message.classList.contains('error') &&
+                    (message.textContent.includes('Impossible de lire les données locales') ||
+                     message.textContent.includes('Commence par importer'));
+                if (successMessage) setMessage('', '');
             } else {
                 emptyState.hidden = false;
                 loadedState.hidden = true;
