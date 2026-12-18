@@ -67,6 +67,14 @@
             .chart-setting-card:first-child { grid-column: auto; }
             .chart-preview { height: 430px; min-height: 350px; padding: 10px; }
         }
+
+        .filters-summary { display:block; padding:14px 18px; color:#e4d3a9; cursor:pointer; font-size:.84rem; font-weight:800; letter-spacing:.04em; list-style:none; }
+        .filters-summary::-webkit-details-marker, #chartControls > summary::-webkit-details-marker { display:none; }
+        .filters-summary::after, #chartControls > summary::after { content:"＋"; float:right; color:#c6a75e; font-size:1.05rem; }
+        #filtersPanel[open] > .filters-summary::after, #chartControls[open] > summary::after { content:"−"; }
+        #chartControls > summary { cursor:pointer; list-style:none; margin-bottom:0; }
+        #chartControls[open] > summary { margin-bottom:20px; }
+        #chartControls > summary::after { margin-left:14px; }
     </style>
 
 </head>
@@ -83,7 +91,8 @@
             <button id="saveDefaultBtn" class="save-btn" onclick="saveDefaultGraphConfig()">ENREGISTRER COMME MODÈLE</button>
         </div>
 
-        <div id="filtersPanel" class="filters-panel" style="display:none;">
+        <details id="filtersPanel" class="filters-panel" style="display:none;">
+            <summary class="filters-summary">Filtres avancés · affiner les données du graphique</summary>
             <div class="panel-header">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <span style="color:#c6a75e; font-weight:bold;">FILTRES</span>
@@ -95,7 +104,7 @@
                 </div>
             </div>
             <div id="filtersInputs"></div>
-        </div>
+        </details>
 
         <div style="display:flex; justify-content:center; align-items:center; gap:15px; margin: 0 0 20px;">
             <h1 id="viewTitle" style="color:#c6a75e; margin:0;"></h1>
@@ -107,15 +116,15 @@
 
         <div id="statsContainer" class="stats-container"></div>
 
-        <section id="chartControls" class="chart-builder" aria-label="Configuration du graphique">
-            <div class="chart-builder-heading">
+        <details id="chartControls" class="chart-builder" aria-label="Configuration du graphique">
+            <summary class="chart-builder-heading">
                 <div>
-                    <div class="chart-eyebrow">ÉDITEUR DE VISUALISATION</div>
-                    <h2>Construire votre graphique</h2>
-                    <p>Choisissez les données à comparer et la manière de les représenter.</p>
+                    <div class="chart-eyebrow">OPTIONS PERSONNALISÉES</div>
+                    <h2>Personnaliser ce graphique</h2>
+                    <p>Les réglages avancés restent disponibles ici, sans encombrer la visualisation.</p>
                 </div>
                 <span id="chartDataCount" class="chart-data-count">Chargement des données…</span>
-            </div>
+            </summary>
 
             <div class="chart-builder-grid">
                 <div class="chart-setting-card">
@@ -207,7 +216,7 @@
                 <strong id="chartSummary">Films par année · Nombre de films</strong>
                 <span id="chartSummaryNote" class="chart-summary-note">Les réglages sont appliqués en direct.</span>
             </div>
-        </section>
+        </details>
 
         <div id="displayArea" class="chart-preview">
             <canvas id="myChart"></canvas>
