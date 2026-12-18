@@ -103,7 +103,7 @@ function renderEpisodeTable(target){
   if(poster)titleTd.appendChild(poster);
   link.href='fiche.html?const='+encodeURIComponent(row.Const);link.className='app-text-link';link.textContent=row.Title||'Titre inconnu';titleTd.appendChild(link);
   const values=[
-   meta.seriesTitle||'Non associé',
+   getSeriesTitle(row)||'Non associé',
    season==null?'—':String(season),
    episode==null?'—':String(episode),
    A.format(mine,1),A.format(imdb,1),
@@ -155,7 +155,7 @@ function render(){
  const seasonGroups=new Map();
  target.forEach(row=>{
   const meta=getEpisodeMeta(row);
-  const name=String(meta.seriesTitle||'').trim();
+  const name=getSeriesTitle(row);
   const season=seasonNumber(row);
   if(!name||season==null||!Number.isFinite(season))return;
   const key=name+'|'+season;
@@ -190,7 +190,8 @@ async function init(){
  try{
   const [dataset,meta]=await Promise.all([ImdbDatabase.getDataset(),ImdbDatabase.getAllMetadata()]);
   if(!dataset){$('seriesStatus').textContent='Importe ton export IMDb pour analyser tes séries.';return;}
-  episodes=(dataset.rows||[]).filter(row=>A.typeOf(row)==='episode');metadataById=new Map((meta||[]).map(item=>[String(item.id),item]));
+  metadataById=new Map((meta||[]).map(item=>[String(item.id),item]));
+  episodes=(dataset.rows||[]).filter(row=>A.typeOf(row,metadataById.get(String(row.Const||'')))==='episode');
   buildGroups();$('seriesFilter').addEventListener('change',render);render();
  }catch(error){$('seriesStatus').textContent='Erreur de chargement : '+error.message;}
 }
