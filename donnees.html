@@ -8,7 +8,6 @@
     <title>Données - MonIMDB</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="app.css">
-    <link rel="stylesheet" href="app.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
 </head>
 
@@ -83,6 +82,52 @@
                 <p class="app-status">La sauvegarde JSON est un fichier complet à conserver sur ton ordinateur. Elle n'est pas envoyée sur un serveur.</p>
             </div>
 
+            <div id="enrichment" class="app-card app-card-pad" style="margin-top:22px;">
+                <div class="app-card-heading">
+                    <div><h2>Enrichir le catalogue avec TMDB</h2><p>Ajoute des affiches, acteurs, réalisateurs, pays, langues et informations de séries aux fiches IMDb.</p></div>
+                    <span class="app-card-kicker">OPTIONNEL</span>
+                </div>
+                <div class="app-callout" style="margin-bottom:16px;">
+                    Pour utiliser cette fonction, crée une clé API Read Access Token sur ton compte TMDB. Elle sera enregistrée uniquement dans IndexedDB sur cet appareil et ne sera jamais incluse dans ta sauvegarde JSON ni dans le dépôt GitHub.
+                </div>
+                <div class="app-form-grid">
+                    <div class="app-field">
+                        <label for="tmdbToken">TMDB API Read Access Token</label>
+                        <input id="tmdbToken" class="app-input" type="password" placeholder="Colle ton token TMDB ici" autocomplete="off" spellcheck="false">
+                    </div>
+                    <div class="app-field">
+                        <label for="tmdbBatchSize">Taille du prochain lot</label>
+                        <select id="tmdbBatchSize" class="app-select">
+                            <option value="10">10 œuvres (prudent)</option>
+                            <option value="25" selected>25 œuvres</option>
+                            <option value="50">50 œuvres</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="app-form-actions">
+                    <button id="saveTmdbToken" class="app-button primary" type="button">Enregistrer le token localement</button>
+                    <button id="testTmdbToken" class="app-button" type="button">Tester la connexion</button>
+                    <button id="clearTmdbToken" class="app-button ghost" type="button">Effacer le token</button>
+                </div>
+                <label style="display:flex;align-items:center;gap:9px;margin-top:13px;color:#aaa18c;font-size:.78rem;">
+                    <input id="tmdbRetryMissing" type="checkbox" style="accent-color:#c6a75e;"> Réessayer les titres non trouvés lors des précédents passages
+                </label>
+                <div class="app-form-actions">
+                    <button id="runTmdbBatch" class="app-button primary" type="button">Enrichir le prochain lot</button>
+                </div>
+                <p id="tmdbStatus" class="app-status" role="status" aria-live="polite">Aucun enrichissement lancé.</p>
+                <div class="app-card" style="padding:10px 12px;background:#0e0e0e;">
+                    <div style="height:7px;overflow:hidden;border-radius:20px;background:#29251d;"><div id="tmdbProgressBar" style="height:100%;width:0;background:#c6a75e;transition:width .2s ease;"></div></div>
+                    <div id="tmdbProgressText" style="margin-top:7px;color:#827b6d;font-size:.72rem;">0 / 0</div>
+                </div>
+                <p style="margin-top:14px;color:#77736a;font-size:.73rem;line-height:1.55;">
+                    Données et images fournies par <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" style="color:#c6a75e;">The Movie Database (TMDB)</a>.
+                    This product uses the TMDB API but is not endorsed or certified by TMDB.
+                    L'accès gratuit à l'API est réservé aux usages non commerciaux et nécessite une attribution conforme aux consignes TMDB.
+                    <a href="https://developer.themoviedb.org/docs/faq" target="_blank" rel="noopener noreferrer" style="color:#c6a75e;">Conditions et attribution TMDB</a>.
+                </p>
+            </div>
+
             <div class="data-privacy-note">
                 <span aria-hidden="true">🔒</span>
                 <p><strong>Stockage privé sur cet appareil.</strong> Le fichier CSV n’est pas envoyé sur un serveur : les données sont conservées dans le stockage local de ton navigateur.</p>
@@ -95,6 +140,7 @@
     </main>
 
     <script src="import.js?v=4"></script>
+    <script src="tmdb.js?v=1"></script>
 </body>
 
 </html>
