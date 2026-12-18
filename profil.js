@@ -9,12 +9,14 @@ function fieldValues(row,field){
  if(field==='Actors')return (tmdb.cast||[]).map(person=>typeof person==='string'?person:person.name).filter(Boolean);
  if(field==='Countries')return tmdb.countries||[];
  if(field==='Languages')return tmdb.languages||[];
- if(field==='Studios')return [...(tmdb.productionCompanies||[]),...(tmdb.networks||[])];
+ if(field==='Studios')return Array.from(new Set([...(tmdb.productionCompanies||[]),...(tmdb.networks||[])]));
+ if(field==='Collections')return tmdb.collection&&tmdb.collection.name?[tmdb.collection.name]:[];
  return [];
 }
 function selectedRows(){
  const type=$('profileType').value,genre=$('profileGenre').value,decade=$('profileDecade').value,director=$('profileDirector').value;
  const actor=$('profileActor').value,country=$('profileCountry').value,language=$('profileLanguage').value;
+ const studio=$('profileStudio').value,collection=$('profileCollection').value;
  return rows.filter(row=>{
   if(type!=='all'&&A.typeOf(row)!==type)return false;
   if(genre!=='all'&&!fieldValues(row,'Genres').includes(genre))return false;
@@ -23,6 +25,8 @@ function selectedRows(){
   if(actor!=='all'&&!fieldValues(row,'Actors').includes(actor))return false;
   if(country!=='all'&&!fieldValues(row,'Countries').includes(country))return false;
   if(language!=='all'&&!fieldValues(row,'Languages').includes(language))return false;
+  if(studio!=='all'&&!fieldValues(row,'Studios').includes(studio))return false;
+  if(collection!=='all'&&!fieldValues(row,'Collections').includes(collection))return false;
   return true;
  });
 }
@@ -81,6 +85,8 @@ function update(){
  table('actorTable',['Acteur / actrice','Œuvres liées','Note moyenne'],aggregate(selected,'Actors').slice(0,15).map(x=>[x.name,A.format(x.count),A.format(x.average,2)]));
  table('countryTable',['Pays','Œuvres liées','Note moyenne'],aggregate(selected,'Countries').slice(0,15).map(x=>[x.name,A.format(x.count),A.format(x.average,2)]));
  table('languageTable',['Langue','Œuvres liées','Note moyenne'],aggregate(selected,'Languages').slice(0,15).map(x=>[x.name,A.format(x.count),A.format(x.average,2)]));
+ table('studioTable',['Société / chaîne','Œuvres liées','Note moyenne'],aggregate(selected,'Studios').slice(0,15).map(x=>[x.name,A.format(x.count),A.format(x.average,2)]));
+ table('collectionTable',['Saga / collection','Œuvres liées','Note moyenne'],aggregate(selected,'Collections').slice(0,15).map(x=>[x.name,A.format(x.count),A.format(x.average,2)]));
  const deviations=selected.map(row=>({row,d:A.number(row['Your Rating'])-A.number(row['IMDb Rating'])})).filter(x=>Number.isFinite(x.d));
  const host=$('divergenceList');host.replaceChildren();
  const picks=[...deviations.slice().sort((a,b)=>b.d-a.d).slice(0,4),...deviations.slice().sort((a,b)=>a.d-b.d).slice(0,4)];
@@ -106,10 +112,12 @@ async function init(){
   const actors=Array.from(new Set(rows.flatMap(r=>fieldValues(r,'Actors')))).sort((a,b)=>a.localeCompare(b,'fr'));
   const countries=Array.from(new Set(rows.flatMap(r=>fieldValues(r,'Countries')))).sort((a,b)=>a.localeCompare(b,'fr'));
   const languages=Array.from(new Set(rows.flatMap(r=>fieldValues(r,'Languages')))).sort((a,b)=>a.localeCompare(b,'fr'));
-  [['profileActor',actors],['profileCountry',countries],['profileLanguage',languages]].forEach(([id,values])=>{
+  const studios=Array.from(new Set(rows.flatMap(r=>fieldValues(r,'Studios')))).sort((a,b)=>a.localeCompare(b,'fr'));
+  const collections=Array.from(new Set(rows.flatMap(r=>fieldValues(r,'Collections')))).sort((a,b)=>a.localeCompare(b,'fr'));
+  [['profileActor',actors],['profileCountry',countries],['profileLanguage',languages],['profileStudio',studios],['profileCollection',collections]].forEach(([id,values])=>{
    values.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;$(id).appendChild(option);});
   });
-  const filterIds=['profileType','profileGenre','profileDecade','profileDirector','profileActor','profileCountry','profileLanguage'];
+  const filterIds=['profileType','profileGenre','profileDecade','profileDirector','profileActor','profileCountry','profileLanguage','profileStudio','profileCollection'];
   filterIds.forEach(id=>$(id).addEventListener('change',update));
   $('profileReset').addEventListener('click',()=>{filterIds.forEach(id=>$(id).value='all');update();});
   update();
