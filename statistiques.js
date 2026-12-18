@@ -36,7 +36,7 @@
     function render() {
         const type = $('statsType').value, ratedYear = $('statsRatedYear').value;
         const selected = rows.filter(row => {
-            if (type !== 'all' && A.typeOf(row) !== type) return false;
+            if (type !== 'all' && !A.matchesType(row, type, metadataById.get(String(row.Const || '')))) return false;
             if (ratedYear !== 'all') {
                 const date = A.date(row['Date Rated']);
                 if (!date || String(date.getFullYear()) !== ratedYear) return false;
