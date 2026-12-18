@@ -34,6 +34,35 @@
     function typeOf(row) {
         return A.typeOf(row, metadataById.get(String(row && row.Const || '')));
     }
+    function renderTypeDiagnostic() {
+        const host = document.getElementById('typeClassificationStatus');
+        if (!host) return;
+        const counts = new Map();
+        const rawCounts = new Map();
+        let missing = 0;
+        allRows.forEach(row => {
+            const raw = A.rawType(row);
+            if (!raw) missing++;
+            else rawCounts.set(raw, (rawCounts.get(raw) || 0) + 1);
+            const type = A.typeOf(row, metadataById.get(String(row.Const || '')));
+            counts.set(type, (counts.get(type) || 0) + 1);
+        });
+        const order = ['film','telefilm','series','mini','episode','short','special','video','game','other'];
+        const summary = order
+            .filter(type => counts.has(type))
+            .map(type => A.typeLabel(type) + ' : ' + fmt.format(counts.get(type)));
+        const unknownRaw = Array.from(rawCounts.entries())
+            .filter(([raw]) => A.typeOf({'Title Type': raw}) === 'other')
+            .sort((x,y) => y[1]-x[1])
+            .slice(0,4)
+            .map(([raw,count]) => raw + ' (' + fmt.format(count) + ')');
+        let message = 'Répartition détectée — ' + summary.join(' · ') + '.';
+        if (missing) message += ' Champ « Title Type » vide : ' + fmt.format(missing) + ' entrée(s).';
+        if (unknownRaw.length) message += ' Valeurs non reconnues : ' + unknownRaw.join(', ') + '.';
+        host.textContent = message;
+        host.classList.toggle('error', missing === allRows.length || (counts.get('other') || 0) > allRows.length * 0.8);
+    }
+
     function labelType(type) {
         return A.typeLabel(type);
     }
@@ -441,6 +470,7 @@
             metadataById = new Map((savedMetadata || []).map(item => [String(item.id), item]));
             main.hidden = false;
             emptyState.hidden = true;
+            renderTypeDiagnostic();
             document.getElementById('dashboardIntroCount').textContent = fmt.format(allRows.length) + ' éléments dans ta bibliothèque';
             chartDefaults();
             document.querySelectorAll('[data-type-filter]').forEach(button => {
