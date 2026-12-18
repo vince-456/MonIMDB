@@ -30,6 +30,20 @@
         .chart-select option, .chart-select optgroup { color: #e6d3a6; background: #151515; }
         .chart-field-help { min-height: 34px; margin: 9px 0 0; color: #858585; font-size: .78rem; line-height: 1.45; }
         .chart-grouping { margin-top: 13px; }
+        .chart-type-panel { margin-top: 16px; padding: 17px; background: rgba(8,8,8,.52); border: 1px solid #343434; border-radius: 11px; }
+        .chart-type-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .chart-type-description { margin: 6px 0 0; color: #858585; font-size: .79rem; line-height: 1.45; }
+        .chart-type-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+        .chart-type-action { padding: 7px 11px; color: #c6a75e; background: #101010; border: 1px solid #625234; border-radius: 6px; font-size: .75rem; font-weight: 700; cursor: pointer; transition: .2s; }
+        .chart-type-action:hover { color: #111; background: #c6a75e; border-color: #c6a75e; }
+        .chart-type-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+        .chart-type-chip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 11px; color: #bdb5a2; background: #101010; border: 1px solid #3b3b3b; border-radius: 8px; font-size: .82rem; cursor: pointer; user-select: none; transition: border-color .2s, background .2s, color .2s; }
+        .chart-type-chip:hover { border-color: #8d7749; color: #f0dfb8; }
+        .chart-type-chip.selected { color: #e5d3a5; background: rgba(198,167,94,.1); border-color: #927a49; }
+        .chart-type-chip input { width: 15px; height: 15px; flex: none; margin: 0; padding: 0; accent-color: #c6a75e; cursor: pointer; }
+        .chart-type-count { color: #858585; font-size: .72rem; white-space: nowrap; }
+        .chart-type-footer { margin-top: 12px; color: #8f8f8f; font-size: .76rem; }
+        .chart-type-footer strong { color: #d7c18e; }
         .chart-options { display: grid; grid-template-columns: repeat(3, minmax(150px,1fr)); gap: 12px; margin-top: 14px; padding-top: 17px; border-top: 1px solid #333; }
         .chart-option { min-width: 0; }
         .chart-option label { display: block; margin: 0 0 7px; color: #a9a9a9; font-size: .76rem; font-weight: 700; }
@@ -143,6 +157,24 @@
                     <select id="yAxis" class="chart-select" onchange="updateChartAxisControls(false); renderChart()"></select>
                     <p id="yAxisHelp" class="chart-field-help">Choisissez ce que le graphique doit mesurer pour chaque catégorie.</p>
                 </div>
+            </div>
+
+            <div class="chart-type-panel">
+                <div class="chart-type-header">
+                    <div>
+                        <div class="chart-setting-topline" style="margin-bottom:0;">
+                            <span class="chart-setting-number">04</span>
+                            <span class="chart-setting-title">TYPES DE CONTENU À INCLURE</span>
+                        </div>
+                        <p class="chart-type-description">Choisissez précisément les types d’œuvres qui entrent dans le graphique. Vous pouvez en combiner plusieurs.</p>
+                    </div>
+                    <div class="chart-type-actions">
+                        <button type="button" class="chart-type-action" onclick="setAllChartTypes(true)">Tout sélectionner</button>
+                        <button type="button" class="chart-type-action" onclick="setAllChartTypes(false)">Tout désélectionner</button>
+                    </div>
+                </div>
+                <div id="chartTypeFilters" class="chart-type-list" aria-label="Types de contenu"></div>
+                <div id="chartTypeSelectionSummary" class="chart-type-footer"></div>
             </div>
 
             <div class="chart-options">
@@ -390,6 +422,7 @@
         let sortCol = null, sortAsc = true;
         let logicModes = { "Genres": "OR", "Directors": "OR" };
         let uniqueValues = { "Title Type": [], "Genres": [], "Directors": [] };
+        let availableChartTypes = [], selectedChartTypes = [];
         let debounceTimer, dragState = null;
 
         function debouncedApply() {
@@ -490,7 +523,7 @@
                             }
                         }
                     });
-                    populateChartFields(); restoreChartConfig(); renderFilters();
+                    populateChartFields(); populateChartTypeFilters(); restoreChartConfig(); renderFilters();
                     applyFilters();
                     populateAddColumnDropdown();
                     document.getElementById('configActions').style.display = 'flex';
@@ -1788,6 +1821,80 @@
 
         let chartInstance = null;
 
+        function populateChartTypeFilters() {
+            const counts = new Map();
+            rawData.forEach(row => {
+                const type = String(row["Title Type"] || "").trim();
+                if (type) counts.set(type, (counts.get(type) || 0) + 1);
+            });
+
+            availableChartTypes = [...counts.keys()].sort((a, b) => a.localeCompare(b, 'fr'));
+            selectedChartTypes = [...availableChartTypes];
+            renderChartTypeFilters(counts);
+        }
+
+        function renderChartTypeFilters(existingCounts) {
+            const container = document.getElementById('chartTypeFilters');
+            if (!container) return;
+            const counts = existingCounts || new Map();
+            if (!existingCounts) {
+                rawData.forEach(row => {
+                    const type = String(row["Title Type"] || "").trim();
+                    if (type) counts.set(type, (counts.get(type) || 0) + 1);
+                });
+            }
+
+            container.innerHTML = '';
+            availableChartTypes.forEach((type, index) => {
+                const chip = document.createElement('label');
+                chip.className = 'chart-type-chip' + (selectedChartTypes.includes(type) ? ' selected' : '');
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = selectedChartTypes.includes(type);
+                checkbox.setAttribute('aria-label', 'Inclure ' + type);
+                checkbox.addEventListener('change', () => {
+                    if (checkbox.checked) {
+                        if (!selectedChartTypes.includes(type)) selectedChartTypes.push(type);
+                    } else {
+                        selectedChartTypes = selectedChartTypes.filter(value => value !== type);
+                    }
+                    chip.classList.toggle('selected', checkbox.checked);
+                    updateChartTypeSelectionSummary(counts);
+                    renderChart();
+                });
+
+                const name = document.createElement('span');
+                name.textContent = type;
+                const count = document.createElement('span');
+                count.className = 'chart-type-count';
+                count.textContent = (counts.get(type) || 0).toLocaleString('fr-FR');
+
+                chip.appendChild(checkbox);
+                chip.appendChild(name);
+                chip.appendChild(count);
+                container.appendChild(chip);
+            });
+
+            updateChartTypeSelectionSummary(counts);
+        }
+
+        function updateChartTypeSelectionSummary(counts) {
+            const summary = document.getElementById('chartTypeSelectionSummary');
+            if (!summary) return;
+            const selectedCount = selectedChartTypes.length;
+            const total = availableChartTypes.length;
+            const matchingMovies = rawData.filter(row => selectedChartTypes.includes(String(row["Title Type"] || "").trim())).length;
+            summary.innerHTML = '<strong>' + selectedCount + ' / ' + total + '</strong> types sélectionnés · <strong>' +
+                matchingMovies.toLocaleString('fr-FR') + '</strong> éléments correspondants';
+        }
+
+        function setAllChartTypes(shouldSelect) {
+            selectedChartTypes = shouldSelect ? [...availableChartTypes] : [];
+            renderChartTypeFilters();
+            renderChart();
+        }
+
         function getChartColumnKind(header) {
             if (numericCols.includes(header)) return 'numeric';
             if (dateCols.includes(header)) return 'date';
@@ -1938,9 +2045,9 @@
             return hours > 0 ? hours + 'h' + (remainder ? ' ' + remainder + 'min' : '') : minutes + 'min';
         }
 
-        function getNumericGroupingInfo(header) {
+        function getNumericGroupingInfo(header, rows) {
             const factor = header === 'Runtime (mins)' && document.getElementById('durationFormat').value === 'hr' ? 1 / 60 : 1;
-            const values = filteredData.map(row => parseChartNumber(row[header]) * factor).filter(Number.isFinite);
+            const values = rows.map(row => parseChartNumber(row[header]) * factor).filter(Number.isFinite);
             if (!values.length) return null;
             const min = Math.min(...values);
             const max = Math.max(...values);
@@ -2018,11 +2125,12 @@
             const grouping = document.getElementById('xGrouping').value || 'exact';
             const measure = parseChartMeasure(yAxis);
             const durationFormat = document.getElementById('durationFormat').value;
+            const chartData = filteredData.filter(row => selectedChartTypes.includes(String(row["Title Type"] || "").trim()));
 
-            const numericBins = numericCols.includes(xAxis) && grouping === 'auto' ? getNumericGroupingInfo(xAxis) : null;
+            const numericBins = numericCols.includes(xAxis) && grouping === 'auto' ? getNumericGroupingInfo(xAxis, chartData) : null;
             const dataMap = Object.create(null);
 
-            filteredData.forEach(row => {
+            chartData.forEach(row => {
                 const entries = getChartXEntry(row, xAxis, grouping, numericBins);
                 entries.forEach(entry => {
                     const key = String(entry.label);
@@ -2092,8 +2200,8 @@
             const metricLabel = getMeasureLabel(measure);
 
             document.getElementById('chartDataCount').textContent =
-                filteredData.length.toLocaleString('fr-FR') + ' film' + (filteredData.length > 1 ? 's' : '') + ' dans la sélection';
-            document.getElementById('chartSummary').textContent = 'Films par ' + getLabel(xAxis) + ' · ' + metricLabel;
+                chartData.length.toLocaleString('fr-FR') + ' élément' + (chartData.length > 1 ? 's' : '') + ' dans la sélection';
+            document.getElementById('chartSummary').textContent = 'Éléments par ' + getLabel(xAxis) + ' · ' + metricLabel;
             document.getElementById('chartSummaryNote').textContent =
                 labels.length.toLocaleString('fr-FR') + ' catégorie' + (labels.length > 1 ? 's' : '') + ' affichée' + (labels.length > 1 ? 's' : '');
 
@@ -2165,6 +2273,7 @@
                 visuals[index].xAxis = document.getElementById('xAxis').value;
                 visuals[index].yAxis = document.getElementById('yAxis').value;
                 visuals[index].xGrouping = document.getElementById('xGrouping').value;
+                visuals[index].chartTypes = [...selectedChartTypes];
                 visuals[index].sortType = document.getElementById('sortType').value;
                 visuals[index].sortOrder = document.getElementById('sortOrder').value;
                 visuals[index].durationFormat = document.getElementById('durationFormat').value;
@@ -2185,6 +2294,7 @@
                 xAxis: document.getElementById('xAxis').value,
                 yAxis: document.getElementById('yAxis').value,
                 xGrouping: document.getElementById('xGrouping').value,
+                chartTypes: [...selectedChartTypes],
                 sortType: document.getElementById('sortType').value,
                 sortOrder: document.getElementById('sortOrder').value,
                 durationFormat: document.getElementById('durationFormat').value
@@ -2197,6 +2307,10 @@
             if (!config) {
                 updateChartAxisControls(false);
                 return;
+            }
+            if (Array.isArray(config.chartTypes)) {
+                selectedChartTypes = availableChartTypes.filter(type => config.chartTypes.includes(type));
+                renderChartTypeFilters();
             }
 
             if (config.chartType) document.getElementById('chartType').value = config.chartType;
