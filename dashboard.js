@@ -333,6 +333,29 @@
         } else if (comparisons.length) {
             insights.push({ icon: '⇄', title: 'Comparaison avec IMDb', body: fmt.format(comparisons.length) + ' entrée(s) possèdent les deux notes. Il en faut au moins 10 pour dégager une tendance générale.' });
         }
+        const ratingsByYear = new Map();
+        rated.forEach(({ row, rating }) => {
+            const date = parseDate(row['Date Rated']);
+            if (!date) return;
+            const year = String(date.getFullYear());
+            if (!ratingsByYear.has(year)) ratingsByYear.set(year, []);
+            ratingsByYear.get(year).push(rating);
+        });
+        const ratingPeriods = Array.from(ratingsByYear.entries())
+            .map(([year, values]) => ({ year, count: values.length, average: mean(values) }))
+            .filter(item => item.count >= 10)
+            .sort((a, b) => a.year.localeCompare(b.year));
+        if (ratingPeriods.length >= 2) {
+            const first = ratingPeriods[0], last = ratingPeriods[ratingPeriods.length - 1];
+            const delta = last.average - first.average;
+            const direction = delta > .25 ? 'progressé' : (delta < -.25 ? 'diminué' : 'est restée assez stable');
+            insights.push({
+                icon: '↗',
+                title: 'Évolution de tes notes',
+                body: 'Entre ' + first.year + ' et ' + last.year + ', ta moyenne de notation a ' + direction + ' : ' +
+                    oneDecimal.format(first.average) + '/10 contre ' + oneDecimal.format(last.average) + '/10. Chaque période contient au moins 10 notes.'
+            });
+        }
         if (rated.length) {
             const high = rated.filter(item => item.rating >= 9).length;
             insights.push({ icon: '★', title: 'Tes coups de cœur', body: fmt.format(high) + ' œuvre(s) de cette sélection ont reçu une note de 9/10 ou plus.' });
