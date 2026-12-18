@@ -306,27 +306,6 @@
     }
 
 
-    function renderFavorites() {
-        const host = document.getElementById('favoritesList');
-        if (!host) return;
-        host.replaceChildren();
-        const favoriteRows = allRows
-            .filter(row => Boolean((metadataById.get(String(row.Const)) || {}).favorite))
-            .sort((a, b) => number(b['Your Rating']) - number(a['Your Rating']));
-        const count = document.getElementById('favoritesCount');
-        if (count) count.textContent = fmt.format(favoriteRows.length) + ' favori(s)';
-        favoriteRows.slice(0, 7).forEach((row, index) => {
-            const node = makeListRow(index + 1, row.Title, [labelType(typeOf(row)), row.Year, (metadataById.get(String(row.Const)) || {}).comment].filter(Boolean).join(' · ').slice(0, 110), number(row['Your Rating']), row.Const);
-            host.appendChild(node);
-        });
-        if (!favoriteRows.length) {
-            const empty = document.createElement('div');
-            empty.className = 'app-empty';
-            empty.textContent = 'Tu n’as pas encore ajouté de favori. Ouvre la fiche d’une œuvre pour l’ajouter à ta sélection.';
-            host.appendChild(empty);
-        }
-    }
-
     function renderInsights() {
         const host = document.getElementById('insightsList');
         host.replaceChildren();
@@ -347,7 +326,7 @@
             decadeMap.get(decade).push(rating);
         });
         const decades = Array.from(decadeMap.entries()).map(([decade, values]) => ({ decade, count: values.length, average: mean(values) })).filter(item => item.count >= 5).sort((a, b) => b.average - a.average);
-        if (decades.length) insights.push({ icon: '◷', title: 'Ta décennie favorite', body: 'Les années ' + decades[0].decade + ' obtiennent ' + oneDecimal.format(decades[0].average) + '/10 en moyenne (' + fmt.format(decades[0].count) + ' œuvres).' });
+        if (decades.length) insights.push({ icon: '◷', title: 'Décennie la mieux notée', body: 'Les années ' + decades[0].decade + ' obtiennent ' + oneDecimal.format(decades[0].average) + '/10 en moyenne (' + fmt.format(decades[0].count) + ' œuvres).' });
 
         const comparisons = filteredRows.map(row => ({ yours: number(row['Your Rating']), imdb: number(row['IMDb Rating']) })).filter(item => Number.isFinite(item.yours) && Number.isFinite(item.imdb));
         if (comparisons.length >= 10) {
@@ -382,7 +361,7 @@
         }
         if (rated.length) {
             const high = rated.filter(item => item.rating >= 9).length;
-            insights.push({ icon: '★', title: 'Tes coups de cœur', body: fmt.format(high) + ' œuvre(s) de cette sélection ont reçu une note de 9/10 ou plus.' });
+            insights.push({ icon: '★', title: 'Notes de 9/10 ou plus', body: fmt.format(high) + ' œuvre(s) de cette sélection ont reçu une note de 9/10 ou plus.' });
         }
 
         if (!insights.length) {
@@ -427,7 +406,6 @@
         renderGenreChart();
         renderTopTitles();
         renderGenreList();
-        renderFavorites();
         renderInsights();
         const count = document.getElementById('dashboardResultCount');
         if (count) safeText(count, fmt.format(filteredRows.length) + ' éléments dans cette vue');
