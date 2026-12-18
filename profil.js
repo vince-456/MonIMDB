@@ -18,7 +18,7 @@ function selectedRows(){
  const actor=$('profileActor').value,country=$('profileCountry').value,language=$('profileLanguage').value;
  const studio=$('profileStudio').value,collection=$('profileCollection').value;
  return rows.filter(row=>{
-  if(type!=='all'&&A.typeOf(row)!==type)return false;
+  if(type!=='all'&&!A.matchesType(row,type,metadataById.get(String(row.Const||''))))return false;
   if(genre!=='all'&&!fieldValues(row,'Genres').includes(genre))return false;
   if(decade!=='all'){const y=A.number(row.Year);if(!Number.isFinite(y)||String(Math.floor(y/10)*10)!==decade)return false;}
   if(director!=='all'&&!fieldValues(row,'Directors').includes(director))return false;
