@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Importe ton export IMDb et explore tes notes avec des tableaux et graphiques personnalisés.">
+    <title>Données - MonIMDB</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="app.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+</head>
+
+<body>
+    <div id="navbar"></div>
+    <script src="database.js?v=3"></script>
+    <script src="navbar.js"></script>
+
+    <main class="data-page">
+        <header class="data-intro">
+            <div class="data-eyebrow">VOTRE BIBLIOTHÈQUE, VOS ANALYSES</div>
+            <h1>Mes données</h1>
+            <p>Importe ton fichier IMDb Ratings une seule fois. Tes données restent enregistrées dans ce navigateur et sont automatiquement retrouvées à chaque visite.</p>
+        </header>
+
+        <section class="data-manager-card" aria-label="Gestion des données IMDb">
+            <div id="emptyDatasetState" class="dataset-state" hidden>
+                <div class="dataset-state-icon" aria-hidden="true">⇧</div>
+                <div>
+                    <h2>Commencer avec un fichier IMDb</h2>
+                    <p>Aucun fichier n’est encore enregistré dans ce navigateur. Dépose ton export IMDb Ratings ci-dessous pour créer ta bibliothèque.</p>
+                </div>
+            </div>
+
+            <div id="loadedDatasetState" class="dataset-state dataset-state-loaded" hidden>
+                <div class="dataset-state-icon" aria-hidden="true">✓</div>
+                <div class="dataset-state-details">
+                    <div class="dataset-state-topline">
+                        <span class="dataset-state-label">BIBLIOTHÈQUE ENREGISTRÉE</span>
+                        <span class="dataset-state-badge">Données disponibles</span>
+                    </div>
+                    <h2 id="datasetCount">0 titre enregistré</h2>
+                    <p id="datasetFileName" class="dataset-file-name"></p>
+                    <p id="datasetImportedAt" class="dataset-import-date"></p>
+                </div>
+            </div>
+
+            <div class="data-divider"></div>
+
+            <div class="data-import-heading">
+                <div>
+                    <h2>Importer un fichier CSV</h2>
+                    <p>Tu peux importer un nouvel export à tout moment. Il remplacera le précédent après confirmation.</p>
+                </div>
+            </div>
+
+            <div id="csvDropZone" class="csv-drop-zone">
+                <input id="csvFileInput" type="file" accept=".csv,text/csv" hidden>
+                <div class="csv-drop-icon" aria-hidden="true">⇧</div>
+                <strong>Glisse ton fichier CSV ici</strong>
+                <span>ou sélectionne-le depuis ton ordinateur</span>
+                <button id="chooseCsvButton" type="button" class="data-primary-button">CHOISIR UN FICHIER CSV</button>
+                <small>Export IMDb Ratings · Format .csv</small>
+            </div>
+
+            <p id="importMessage" class="import-message" role="status" aria-live="polite"></p>
+
+            <div id="continueActions" class="data-continue-actions" hidden>
+                <a href="Nouveau.html" class="data-primary-button">CRÉER UN VISUEL</a>
+                <button id="restoreBackupButton" type="button" class="data-secondary-button" hidden>RESTAURER L’IMPORT PRÉCÉDENT</button>
+            </div>
+
+            <div class="data-privacy-note">
+                <span aria-hidden="true">🔒</span>
+                <p><strong>Stockage privé sur cet appareil.</strong> Le fichier CSV n’est pas envoyé sur un serveur : les données sont conservées dans le stockage local de ton navigateur.</p>
+            </div>
+        </section>
+
+        <footer class="data-footer">
+            Les données sont propres à ce navigateur. Tu peux aussi exporter une sauvegarde complète de ta bibliothèque.
+        </footer>
+    </main>
+
+    <script src="import.js?v=3"></script>
+</body>
+
+</html>
