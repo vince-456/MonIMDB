@@ -49,9 +49,55 @@ function buildGroups(){
   const option=document.createElement('option');option.value=name;option.textContent=name;select.appendChild(option);
  });
 }
+
+function renderEpisodeTable(target){
+ const query=String($('episodeSearch').value||'').trim().toLocaleLowerCase('fr');
+ const visible=target.filter(row=>{
+  if(!query)return true;
+  const meta=getEpisodeMeta(row);
+  return [row.Title,meta.seriesTitle,row['Original Title']].join(' ').toLocaleLowerCase('fr').includes(query);
+ }).slice().sort((a,b)=>{
+  const nameA=String(getEpisodeMeta(a).seriesTitle||'');
+  const nameB=String(getEpisodeMeta(b).seriesTitle||'');
+  if(nameA!==nameB)return nameA.localeCompare(nameB,'fr');
+  const sA=seasonNumber(a),sB=seasonNumber(b);
+  if(sA==null&&sB!=null)return 1;if(sA!=null&&sB==null)return -1;
+  if(sA!=null&&sB!=null&&sA!==sB)return sA-sB;
+  const eA=episodeNumber(a),eB=episodeNumber(b);
+  if(eA==null&&eB!=null)return 1;if(eA!=null&&eB==null)return -1;
+  if(eA!=null&&eB!=null&&eA!==eB)return eA-eB;
+  return String(a.Title||'').localeCompare(String(b.Title||''),'fr');
+ });
+ $('episodeResultsCount').textContent=A.format(visible.length)+' / '+A.format(target.length);
+ const host=$('episodeTable');host.replaceChildren();
+ const table=document.createElement('table');table.className='app-table';
+ table.innerHTML='<thead><tr><th>Épisode</th><th>Série</th><th>Saison</th><th>Épisode n°</th><th>Ta note</th><th>Note IMDb</th><th>Écart</th></tr></thead>';
+ const body=document.createElement('tbody');
+ visible.forEach(row=>{
+  const meta=getEpisodeMeta(row),mine=A.number(row['Your Rating']),imdb=A.number(row['IMDb Rating']);
+  const season=seasonNumber(row),episode=episodeNumber(row),diff=mine-imdb;
+  const tr=document.createElement('tr');
+  const titleTd=document.createElement('td'),link=document.createElement('a');
+  link.href='fiche.html?const='+encodeURIComponent(row.Const);link.className='app-text-link';link.textContent=row.Title||'Titre inconnu';titleTd.appendChild(link);
+  const values=[
+   meta.seriesTitle||'Non associé',
+   season==null?'—':String(season),
+   episode==null?'—':String(episode),
+   A.format(mine,1),A.format(imdb,1),
+   Number.isFinite(diff)?(diff>0?'+':'')+A.format(diff,1):'—'
+  ];
+  tr.appendChild(titleTd);
+  values.forEach((value,i)=>{const td=document.createElement('td');td.textContent=value;if(i>=3)td.className='numeric';tr.appendChild(td);});
+  body.appendChild(tr);
+ });
+ if(!visible.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='Aucun épisode ne correspond à cette recherche.';tr.appendChild(td);body.appendChild(tr);}
+ table.appendChild(body);host.appendChild(table);
+}
+
 function render(){
  const selection=$('seriesFilter').value;
  const target=selection==='all'?episodes:(groups.get(selection)||[]);
+ renderEpisodeTable(target);
  const rated=target.map(row=>A.number(row['Your Rating'])).filter(Number.isFinite);
  $('seriesStatus').textContent=A.format(target.length)+' épisode(s) dans cette vue · '+A.format(rated.length)+' note(s) valide(s).';
  const seriesStats=Array.from(groups.entries()).map(([name,items])=>{
