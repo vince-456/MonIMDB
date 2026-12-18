@@ -2,8 +2,9 @@
     'use strict';
 
     const DATABASE_NAME = 'monimdb-local-data';
-    const DATABASE_VERSION = 1;
+    const DATABASE_VERSION = 2;
     const STORE_NAME = 'datasets';
+    const METADATA_STORE = 'metadata';
     let databasePromise = null;
 
     function openDatabase() {
@@ -21,6 +22,9 @@
                 const database = request.result;
                 if (!database.objectStoreNames.contains(STORE_NAME)) {
                     database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                }
+                if (!database.objectStoreNames.contains(METADATA_STORE)) {
+                    database.createObjectStore(METADATA_STORE, { keyPath: 'id' });
                 }
             };
 
@@ -194,10 +198,85 @@
         });
     }
 
+
+
+    function getAllMetadata() {
+        return openDatabase().then(function (database) {
+            return new Promise(function (resolve, reject) {
+                const transaction = database.transaction(METADATA_STORE, 'readonly');
+                const request = transaction.objectStore(METADATA_STORE).getAll();
+                request.onsuccess = function () { resolve(request.result || []); };
+                request.onerror = function () { reject(request.error || new Error("Impossible de lire les informations personnelles.")); };
+                transaction.onabort = function () { reject(transaction.error || new Error("Lecture des informations personnelles interrompue.")); };
+            });
+        });
+    }
+
+    function getMetadata(constId) {
+        if (!constId) return Promise.resolve(null);
+        return openDatabase().then(function (database) {
+            return new Promise(function (resolve, reject) {
+                const transaction = database.transaction(METADATA_STORE, 'readonly');
+                const request = transaction.objectStore(METADATA_STORE).get(String(constId));
+                request.onsuccess = function () { resolve(request.result || null); };
+                request.onerror = function () { reject(request.error || new Error("Impossible de lire cette fiche personnelle.")); };
+                transaction.onabort = function () { reject(transaction.error || new Error("Lecture de la fiche interrompue.")); };
+            });
+        });
+    }
+
+    function saveMetadata(constId, metadata) {
+        if (!constId || !metadata || typeof metadata !== 'object') {
+            return Promise.reject(new Error("Les informations personnelles à enregistrer sont invalides."));
+        }
+        return openDatabase().then(function (database) {
+            return new Promise(function (resolve, reject) {
+                const transaction = database.transaction(METADATA_STORE, 'readwrite');
+                const store = transaction.objectStore(METADATA_STORE);
+                const request = store.get(String(constId));
+                let saved = null;
+                request.onsuccess = function () {
+                    const previous = request.result || {};
+                    saved = Object.assign({}, previous, metadata, {
+                        id: String(constId),
+                        createdAt: previous.createdAt || new Date().toISOString(),
+                        updatedAt: new Date().toISOString()
+                    });
+                    store.put(saved);
+                };
+                request.onerror = function () {
+                    try { transaction.abort(); } catch (error) { }
+                    reject(request.error || new Error("Impossible de préparer l'enregistrement de cette fiche."));
+                };
+                transaction.oncomplete = function () { resolve(saved); };
+                transaction.onerror = function () { reject(transaction.error || new Error("L'enregistrement des informations personnelles a échoué.")); };
+                transaction.onabort = function () { reject(transaction.error || new Error("L'enregistrement des informations personnelles a été annulé.")); };
+            });
+        });
+    }
+
+    function deleteMetadata(constId) {
+        if (!constId) return Promise.resolve(false);
+        return openDatabase().then(function (database) {
+            return new Promise(function (resolve, reject) {
+                const transaction = database.transaction(METADATA_STORE, 'readwrite');
+                transaction.objectStore(METADATA_STORE).delete(String(constId));
+                transaction.oncomplete = function () { resolve(true); };
+                transaction.onerror = function () { reject(transaction.error || new Error("La suppression des informations personnelles a échoué.")); };
+                transaction.onabort = function () { reject(transaction.error || new Error("La suppression des informations personnelles a été annulée.")); };
+            });
+        });
+    }
+
+
     global.ImdbDatabase = Object.freeze({
         getDataset: getDataset,
         getBackup: getBackup,
         saveDataset: saveDataset,
-        restoreBackup: restoreBackup
+        restoreBackup: restoreBackup,
+        getAllMetadata: getAllMetadata,
+        getMetadata: getMetadata,
+        saveMetadata: saveMetadata,
+        deleteMetadata: deleteMetadata
     });
 })(window);
