@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Graphique - MonIMDB</title>
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
@@ -73,6 +72,7 @@
 
 <body>
     <div id="navbar"></div>
+    <script src="database.js"></script>
     <script src="navbar.js"></script>
 
 
@@ -478,9 +478,12 @@
 
         if (config) {
             document.getElementById('viewTitle').innerText = config.name;
-            Papa.parse("MonIMDB.csv", {
-                download: true, header: true,
-                complete: function (results) {
+            ImdbDatabase.getDataset().then(function (dataset) {
+                if (!dataset) {
+                    window.location.replace('index.html?reason=missing-data');
+                    return;
+                }
+                const results = { data: dataset.rows, meta: { fields: dataset.headers } };
                     rawData = results.data.filter(r => r["Title"]);
                     allPossibleHeaders = results.meta.fields.filter(h => !excludedHeaders.includes(h.toLowerCase()));
 
@@ -528,7 +531,9 @@
                     populateAddColumnDropdown();
                     document.getElementById('configActions').style.display = 'flex';
                     document.getElementById('filtersPanel').style.display = 'block';
-                }
+            }).catch(function (error) {
+                console.error('Erreur lors du chargement des données IMDb :', error);
+                window.location.replace('index.html?reason=storage-error');
             });
         }
 

@@ -368,3 +368,178 @@ body.column-drag-active #movieTable th .delete-col-btn { display: none !importan
     width: auto; /* Laisse la largeur s'adapter au contenu par défaut, ou définis une valeur fixe ici */
     max-width: 300px; /* Exemple : limite la largeur maximale */
 }
+
+/* --- Gestion locale des données IMDb --- */
+[hidden] { display: none !important; }
+
+.data-page {
+    width: min(860px, calc(100% - 32px));
+    margin: 48px auto 70px;
+}
+
+.data-intro {
+    text-align: center;
+    margin: 0 auto 28px;
+    max-width: 720px;
+}
+
+.data-eyebrow {
+    color: #a88d50;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.data-intro h1 {
+    color: #ead7a6;
+    font-size: clamp(2.4rem, 7vw, 4rem);
+    letter-spacing: -1.5px;
+    margin-bottom: 12px;
+}
+
+.data-intro p {
+    color: #a9a9a9;
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+.data-manager-card {
+    padding: clamp(20px, 4vw, 34px);
+    background: linear-gradient(145deg, #1a1a1a, #111);
+    border: 1px solid rgba(198, 167, 94, .7);
+    border-radius: 16px;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .28);
+}
+
+.dataset-state {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+}
+
+.dataset-state-icon {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: rgba(198, 167, 94, .12);
+    border: 1px solid rgba(198, 167, 94, .35);
+    color: #e2c77f;
+    font-size: 1.7rem;
+    font-weight: 700;
+}
+
+.dataset-state-loaded .dataset-state-icon {
+    color: #92c99a;
+    background: rgba(93, 155, 103, .12);
+    border-color: rgba(93, 155, 103, .4);
+}
+
+.dataset-state h2,
+.data-import-heading h2 {
+    color: #e8d5a5;
+    font-size: 1.2rem;
+    margin: 0 0 8px;
+}
+
+.dataset-state p,
+.data-import-heading p {
+    color: #a1a1a1;
+    font-size: .9rem;
+    line-height: 1.55;
+}
+
+.dataset-state-details { min-width: 0; flex: 1; }
+.dataset-state-topline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 9px; }
+.dataset-state-label { color: #a88d50; font-size: .68rem; font-weight: 800; letter-spacing: 1.2px; }
+.dataset-state-badge { padding: 5px 9px; color: #9bcba2; background: rgba(93, 155, 103, .12); border: 1px solid rgba(93, 155, 103, .25); border-radius: 20px; font-size: .7rem; }
+.dataset-state-loaded h2 { font-size: 1.55rem; margin-bottom: 5px; }
+.dataset-file-name { color: #d3c08f !important; overflow-wrap: anywhere; }
+.dataset-import-date { font-size: .78rem !important; margin-top: 3px; }
+
+.data-divider { height: 1px; background: #35312a; margin: 26px 0; }
+.data-import-heading { margin-bottom: 17px; }
+
+.csv-drop-zone {
+    min-height: 265px;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    border: 1.5px dashed rgba(198, 167, 94, .62);
+    border-radius: 13px;
+    background: rgba(0, 0, 0, .22);
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.csv-drop-zone.is-dragging {
+    background: rgba(198, 167, 94, .11);
+    border-color: #e5c777;
+    transform: scale(1.005);
+}
+
+.csv-drop-zone.is-disabled { opacity: .65; pointer-events: none; }
+.csv-drop-icon { color: #c6a75e; font-size: 2.4rem; line-height: 1; }
+.csv-drop-zone strong { color: #ead7a6; font-size: 1.05rem; }
+.csv-drop-zone span { color: #999; font-size: .85rem; }
+.csv-drop-zone small { color: #777; font-size: .72rem; margin-top: 2px; }
+
+.data-primary-button,
+.data-secondary-button {
+    min-height: 43px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 18px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: .76rem;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.data-primary-button {
+    color: #17140e;
+    background: #c6a75e;
+    border: 1px solid #c6a75e;
+}
+
+.data-primary-button:hover { background: #dfc37f; border-color: #dfc37f; transform: translateY(-1px); }
+.data-secondary-button { color: #d7c18e; background: #171717; border: 1px solid #66552f; }
+.data-secondary-button:hover { background: #282319; border-color: #c6a75e; }
+.data-primary-button:disabled,
+.data-secondary-button:disabled { opacity: .55; cursor: wait; transform: none; }
+
+.import-message { min-height: 20px; margin: 13px 2px 0; color: #aaa; font-size: .85rem; line-height: 1.5; }
+.import-message:empty { display: none; }
+.import-message.success { color: #9bcba2; }
+.import-message.error { color: #ff8585; }
+.import-message.info { color: #d7c18e; }
+.import-message.loading { color: #aaa; }
+
+.data-continue-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+.data-privacy-note { display: flex; align-items: flex-start; gap: 10px; margin-top: 25px; padding: 13px 14px; border: 1px solid #34312a; border-radius: 9px; background: rgba(198, 167, 94, .045); }
+.data-privacy-note span { flex: none; }
+.data-privacy-note p { color: #929292; font-size: .78rem; line-height: 1.5; }
+.data-privacy-note strong { color: #c9b47e; font-weight: 700; }
+.data-footer { margin-top: 17px; color: #666; font-size: .74rem; line-height: 1.5; text-align: center; }
+
+@media (max-width: 600px) {
+    .data-page { width: calc(100% - 22px); margin: 25px auto 45px; }
+    .data-manager-card { padding: 18px 14px; }
+    .dataset-state { gap: 12px; }
+    .dataset-state-icon { width: 40px; height: 40px; flex-basis: 40px; border-radius: 11px; }
+    .csv-drop-zone { min-height: 245px; padding: 24px 12px; }
+    .data-continue-actions { align-items: stretch; flex-direction: column; }
+    .data-continue-actions > * { width: 100%; }
+}

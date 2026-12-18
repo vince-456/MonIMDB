@@ -1,0 +1,203 @@
+(function (global) {
+    'use strict';
+
+    const DATABASE_NAME = 'monimdb-local-data';
+    const DATABASE_VERSION = 1;
+    const STORE_NAME = 'datasets';
+    let databasePromise = null;
+
+    function openDatabase() {
+        if (databasePromise) return databasePromise;
+
+        databasePromise = new Promise(function (resolve, reject) {
+            if (!global.indexedDB) {
+                reject(new Error("Ce navigateur ne prend pas en charge le stockage local IndexedDB."));
+                return;
+            }
+
+            const request = global.indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
+
+            request.onupgradeneeded = function () {
+                const database = request.result;
+                if (!database.objectStoreNames.contains(STORE_NAME)) {
+                    database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                }
+            };
+
+            request.onsuccess = function () {
+                const database = request.result;
+                database.onversionchange = function () {
+                    database.close();
+                    databasePromise = null;
+                };
+                resolve(database);
+            };
+
+            request.onerror = function () {
+                reject(request.error || new Error("Impossible d'ouvrir la base de données locale."));
+            };
+
+            request.onblocked = function () {
+                reject(new Error("La base de données est bloquée par un autre onglet MonIMDB. Fermez les autres onglets puis réessayez."));
+            };
+        }).catch(function (error) {
+            databasePromise = null;
+            throw error;
+        });
+
+        return databasePromise;
+    }
+
+    function readRecord(id) {
+        return openDatabase().then(function (database) {
+            return new Promise(function (resolve, reject) {
+                const transaction = database.transaction(STORE_NAME, 'readonly');
+                const request = transaction.objectStore(STORE_NAME).get(id);
+
+                request.onsuccess = function () {
+                    resolve(request.result || null);
+                };
+                request.onerror = function () {
+                    reject(request.error || new Error("Impossible de lire les données locales."));
+                };
+                transaction.onabort = function () {
+                    reject(transaction.error || new Error("Lecture des données interrompue."));
+                };
+            });
+        });
+    }
+
+    function getDataset() {
+        return readRecord('current');
+    }
+
+    function getBackup() {
+        return readRecord('backup');
+    }
+
+    function saveDataset(dataset) {
+        if (!dataset || !Array.isArray(dataset.rows) || !Array.isArray(dataset.headers)) {
+            return Promise.reject(new Error("Les données à enregistrer ne sont pas valides."));
+        }
+
+        const now = new Date().toISOString();
+        const record = {
+            id: 'current',
+            rows: dataset.rows,
+            headers: dataset.headers,
+            fileName: dataset.fileName || 'IMDb.csv',
+            importedAt: now,
+            rowCount: dataset.rows.length
+        };
+
+        return openDatabase().then(function (database) {
+            return new Promise(function (resolve, reject) {
+                const transaction = database.transaction(STORE_NAME, 'readwrite');
+                const store = transaction.objectStore(STORE_NAME);
+                const previousRequest = store.get('current');
+
+                previousRequest.onsuccess = function () {
+                    const previous = previousRequest.result;
+                    if (previous) {
+                        store.put(Object.assign({}, previous, {
+                            id: 'backup',
+                            backupAt: now
+                        }));
+                    }
+                    store.put(record);
+                };
+
+                previousRequest.onerror = function () {
+                    try { transaction.abort(); } catch (error) { }
+                    reject(previousRequest.error || new Error("Impossible de préparer le remplacement des données."));
+                };
+
+                transaction.oncomplete = function () {
+                    resolve(record);
+                };
+                transaction.onerror = function () {
+                    reject(transaction.error || new Error("L'enregistrement des données a échoué."));
+                };
+                transaction.onabort = function () {
+                    reject(transaction.error || new Error("L'enregistrement des données a été annulé."));
+                };
+            });
+        });
+    }
+
+    function restoreBackup() {
+        return openDatabase().then(function (database) {
+            return new Promise(function (resolve, reject) {
+                const transaction = database.transaction(STORE_NAME, 'readwrite');
+                const store = transaction.objectStore(STORE_NAME);
+                const currentRequest = store.get('current');
+                const backupRequest = store.get('backup');
+                let current = null;
+                let backup = null;
+                let currentReady = false;
+                let backupReady = false;
+                let restoredRecord = null;
+
+                function swapWhenReady() {
+                    if (!currentReady || !backupReady) return;
+
+                    if (!backup) {
+                        restoredRecord = null;
+                        return;
+                    }
+
+                    const now = new Date().toISOString();
+                    restoredRecord = Object.assign({}, backup, {
+                        id: 'current',
+                        importedAt: now,
+                        restoredAt: now
+                    });
+                    store.put(restoredRecord);
+
+                    if (current) {
+                        store.put(Object.assign({}, current, {
+                            id: 'backup',
+                            backupAt: now
+                        }));
+                    }
+                }
+
+                currentRequest.onsuccess = function () {
+                    current = currentRequest.result || null;
+                    currentReady = true;
+                    swapWhenReady();
+                };
+                backupRequest.onsuccess = function () {
+                    backup = backupRequest.result || null;
+                    backupReady = true;
+                    swapWhenReady();
+                };
+                currentRequest.onerror = function () {
+                    try { transaction.abort(); } catch (error) { }
+                    reject(currentRequest.error || new Error("Impossible de lire les données actuelles."));
+                };
+                backupRequest.onerror = function () {
+                    try { transaction.abort(); } catch (error) { }
+                    reject(backupRequest.error || new Error("Impossible de lire la sauvegarde."));
+                };
+
+                transaction.oncomplete = function () {
+                    resolve(restoredRecord);
+                };
+                transaction.onerror = function () {
+                    reject(transaction.error || new Error("La restauration a échoué."));
+                };
+                transaction.onabort = function () {
+                    reject(transaction.error || new Error("La restauration a été annulée."));
+                };
+            });
+        });
+    }
+
+    global.ImdbDatabase = Object.freeze({
+        getDataset: getDataset,
+        getBackup: getBackup,
+        saveDataset: saveDataset,
+        restoreBackup: restoreBackup
+    });
+})(window);
