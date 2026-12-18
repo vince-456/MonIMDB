@@ -329,16 +329,51 @@
             }
         }
 
+        function showDataLoadProblem(title, detail) {
+            const panel = document.createElement('section');
+            panel.style.cssText = 'max-width:900px;margin:18px auto;padding:20px;background:#211919;border:1px solid #a34a4a;border-radius:12px;color:#f0d7d7;';
+            const heading = document.createElement('h2');
+            heading.style.cssText = 'margin:0 0 10px;color:#ffaaaa;font-size:1.15rem;';
+            heading.textContent = title;
+            const paragraph = document.createElement('p');
+            paragraph.style.cssText = 'margin:0 0 12px;color:#ddd;line-height:1.5;';
+            paragraph.textContent = detail;
+            const actions = document.createElement('div');
+            actions.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;';
+            const home = document.createElement('a');
+            home.href = 'index.html';
+            home.textContent = 'Retour à l’import';
+            home.style.cssText = 'display:inline-block;padding:9px 14px;border:1px solid #c6a75e;border-radius:7px;color:#c6a75e;text-decoration:none;';
+            const reload = document.createElement('button');
+            reload.type = 'button';
+            reload.textContent = 'Réessayer';
+            reload.style.cssText = home.style.cssText + ';background:transparent;cursor:pointer;';
+            reload.addEventListener('click', function () { window.location.reload(); });
+            actions.append(home, reload);
+            panel.append(heading, paragraph, actions);
+            const container = document.querySelector('.chart-page-container') || document.querySelector('.data-page') || document.body;
+            container.prepend(panel);
+        }
+
         const params = new URLSearchParams(window.location.search);
         const id = params.get('id');
-        const config = JSON.parse(localStorage.getItem('myVisuals') || '[]')[id];
+        let config = null;
+        try {
+            const savedVisuals = JSON.parse(localStorage.getItem('myVisuals') || '[]');
+            config = savedVisuals[id] || null;
+        } catch (error) {
+            showDataLoadProblem('Impossible de lire la configuration du visuel.', error.message || String(error));
+        }
 
         if (config) {
-            document.getElementById('viewTitle').innerText = config.name;
+            document.getElementById('viewTitle').innerText = config.name || 'Mon visuel';
             ImdbDatabase.getDataset().then(function (dataset) {
                 if (!dataset) {
-                    window.location.replace('index.html?reason=missing-data');
+                    showDataLoadProblem('Aucune bibliothèque IMDb enregistrée.', 'La base IndexedDB ne contient aucun jeu de données. Le site ne va pas te renvoyer automatiquement à l’accueil.');
                     return;
+                }
+                if (!Array.isArray(dataset.rows) || !Array.isArray(dataset.headers)) {
+                    throw new Error('La base locale existe, mais son contenu n’a pas le format attendu.');
                 }
                 const results = { data: dataset.rows, meta: { fields: dataset.headers } };
                     rawData = results.data.filter(r => r["Title"]);
@@ -390,8 +425,10 @@
                     document.getElementById('filtersPanel').style.display = 'block';
             }).catch(function (error) {
                 console.error('Erreur lors du chargement des données IMDb :', error);
-                window.location.replace('index.html?reason=storage-error');
+                showDataLoadProblem('Le chargement de la bibliothèque IMDb a échoué.', (error && error.name ? error.name + ': ' : '') + (error && error.message ? error.message : String(error)));
             });
+        } else {
+            showDataLoadProblem('Configuration du visuel introuvable.', 'Le lien demandé ne correspond à aucun visuel enregistré dans ce navigateur. Vérifie que le visuel existe toujours dans la navigation.');
         }
 
         function getDefaultTableConfig() {
