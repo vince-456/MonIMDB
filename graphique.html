@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Graphique - MonIMDB</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="app.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
@@ -72,8 +73,8 @@
 
 <body>
     <div id="navbar"></div>
-    <script src="database.js?v=3"></script>
-    <script src="navbar.js"></script>
+    <script src="database.js?v=4"></script>
+    <script src="navbar.js?v=2"></script>
 
 
     <div class="chart-page-container">
@@ -484,7 +485,7 @@
             const actions = document.createElement('div');
             actions.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;';
             const home = document.createElement('a');
-            home.href = 'index.html';
+            home.href = 'donnees.html';
             home.textContent = 'Retour à l’import';
             home.style.cssText = 'display:inline-block;padding:9px 14px;border:1px solid #c6a75e;border-radius:7px;color:#c6a75e;text-decoration:none;';
             const reload = document.createElement('button');
