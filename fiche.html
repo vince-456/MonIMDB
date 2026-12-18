@@ -3,9 +3,9 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fiche personnelle — MonIMDB</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="app.css?v=2">
 </head><body>
-<div id="navbar"></div><script src="database.js?v=4"></script><script src="navbar.js?v=5"></script><script src="analytics.js?v=1"></script>
+<div id="navbar"></div><script src="database.js?v=4"></script><script src="navbar.js?v=5"></script><script src="analytics.js?v=4"></script>
 <main class="app-page">
-<header class="app-heading-row"><div class="app-heading"><div class="app-eyebrow">Mon catalogue personnel</div><h1 id="recordTitle">Fiche d'œuvre.</h1><p id="recordSubtitle">Informations IMDb et annotations privées à toi.</p></div><div class="app-heading-actions"><a class="app-button" href="index.html">← Accueil</a><a class="app-button" href="explorateur.html">Explorateur</a></div></header>
+<header class="app-heading-row"><div class="app-heading"><div class="app-eyebrow">Mon catalogue personnel</div><h1 id="recordTitle">Fiche d'œuvre.</h1><p id="recordSubtitle">Informations de l’export IMDb et enrichissement TMDB.</p></div><div class="app-heading-actions"><a class="app-button" href="index.html">← Accueil</a><a class="app-button" href="explorateur.html">Explorateur</a></div></header>
 <div id="recordError" class="app-empty" hidden></div>
 <div id="recordContent" hidden>
 <section class="app-card app-card-pad">
@@ -21,22 +21,8 @@
     </div>
 </div>
 </section>
-<section class="app-card app-card-pad" style="margin-top:16px;">
-<div class="app-card-heading"><div><div class="app-eyebrow">Informations personnelles</div><h2 style="margin:0;color:#eadcb9;">Compléter ma fiche</h2><p>Ces informations sont sauvegardées dans ton navigateur, séparément des données du CSV.</p></div><span id="favoriteLabel" class="app-card-kicker">NON FAVORI</span></div>
-<div class="app-form-grid">
-<div class="app-field"><label for="watchedDate">Date réelle de visionnage</label><input id="watchedDate" type="date" class="app-input"></div>
-<div class="app-field"><label for="rewatchCount">Nombre de revisionnages</label><input id="rewatchCount" type="number" min="0" max="999" step="1" class="app-input" value="0"></div>
-<div class="app-field"><label for="seriesTitle">Série parente (pour les épisodes)</label><input id="seriesTitle" type="text" class="app-input" placeholder="Ex. Breaking Bad" autocomplete="off"></div>
-<div class="app-field"><label for="seasonNumber">Numéro de saison</label><input id="seasonNumber" type="number" min="0" max="999" class="app-input" placeholder="Ex. 2"></div>
-<div class="app-field"><label for="episodeNumber">Numéro d'épisode</label><input id="episodeNumber" type="number" min="0" max="9999" class="app-input" placeholder="Ex. 5"></div>
-<div class="app-field"><label for="personalTags">Tags personnels</label><input id="personalTags" type="text" class="app-input" placeholder="À revoir, coup de cœur, découverte…"></div>
+
 </div>
-<label style="display:flex;align-items:center;gap:10px;margin-top:18px;color:#e3d3ad;font-size:.84rem;cursor:pointer;"><input id="isFavorite" type="checkbox" style="width:17px;height:17px;accent-color:#c6a75e;"> Ajouter à mes favoris</label>
-<div class="app-field" style="margin-top:17px;"><label for="personalComment">Commentaire personnel</label><textarea id="personalComment" class="app-textarea" placeholder="Ce que tu as pensé de cette œuvre, pourquoi elle t'a marqué…"></textarea></div>
-<div class="app-form-actions"><button id="savePersonalData" class="app-button primary" type="button">Enregistrer les informations</button><button id="deletePersonalData" class="app-button danger" type="button">Effacer mes annotations</button></div>
-<p id="recordStatus" class="app-status" aria-live="polite"></p>
-</section>
-</div>
-</main><footer class="app-footer">MonIMDB · Tes annotations personnelles restent dans le stockage local de ce navigateur.</footer>
-<script src="fiche.js?v=6"></script>
+</main><footer class="app-footer">MonIMDB · Les informations affichées proviennent de ton export IMDb et de TMDB.</footer>
+<script src="fiche.js?v=7"></script>
 </body></html>
